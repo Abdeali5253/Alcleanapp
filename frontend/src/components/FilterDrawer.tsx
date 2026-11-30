@@ -1,4 +1,4 @@
-import { X, ChevronDown } from "lucide-react";
+﻿import { X, ChevronDown } from "lucide-react";
 import { Button } from "./ui/button";
 import { Label } from "./ui/label";
 import { categories } from "../lib/categories";
@@ -78,9 +78,9 @@ export function FilterDrawer({
                 onChange={(e) =>
                   onPriceRangeChange([0, Number(e.target.value)])
                 }
-                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#6DB33F]"
+                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[var(--brand-primary)]"
                 style={{
-                  background: `linear-gradient(to right, #6DB33F 0%, #6DB33F ${
+                  background: `linear-gradient(to right, var(--brand-primary) 0%, var(--brand-primary) ${
                     (priceRange[1] / 70000) * 100
                   }%, #e5e7eb ${(priceRange[1] / 70000) * 100}%, #e5e7eb 100%)`,
                 }}
@@ -89,7 +89,7 @@ export function FilterDrawer({
                 <span className="text-sm font-semibold text-gray-700 bg-gray-100 px-3 py-1.5 rounded-lg">
                   Rs.0
                 </span>
-                <span className="text-sm font-semibold text-[#6DB33F] bg-green-50 px-3 py-1.5 rounded-lg">
+                <span className="text-sm font-semibold text-[var(--brand-primary)] bg-green-50 px-3 py-1.5 rounded-lg">
                   Rs.{priceRange[1].toLocaleString()}
                 </span>
               </div>
@@ -118,7 +118,7 @@ export function FilterDrawer({
                     type="radio"
                     checked={stockFilter === option.value}
                     onChange={() => onStockFilterChange(option.value as any)}
-                    className="w-5 h-5 text-[#6DB33F] border-gray-300 focus:ring-[#6DB33F] cursor-pointer"
+                    className="w-5 h-5 text-[var(--brand-primary)] border-gray-300 focus:ring-[var(--brand-primary)] cursor-pointer"
                   />
                   <span className="text-sm font-medium text-gray-700 group-hover:text-gray-900">
                     {option.label}
@@ -150,7 +150,7 @@ export function FilterDrawer({
                     type="radio"
                     checked={categoryFilter === option.value}
                     onChange={() => onCategoryFilterChange(option.value as any)}
-                    className="w-5 h-5 text-[#6DB33F] border-gray-300 focus:ring-[#6DB33F] cursor-pointer"
+                    className="w-5 h-5 text-[var(--brand-primary)] border-gray-300 focus:ring-[var(--brand-primary)] cursor-pointer"
                   />
                   <span className="text-sm font-medium text-gray-700 group-hover:text-gray-900">
                     {option.label}
@@ -172,7 +172,7 @@ export function FilterDrawer({
               {categories.map((category) => (
                 <div
                   key={category.id}
-                  className="border border-gray-200 rounded-xl overflow-hidden hover:border-[#6DB33F]/30 transition-colors"
+                  className="border border-gray-200 rounded-xl overflow-hidden hover:border-[var(--brand-primary)]/30 transition-colors"
                 >
                   <button
                     onClick={() => onToggleCategory(category.id)}
@@ -204,7 +204,7 @@ export function FilterDrawer({
                               subcategory.id
                             )}
                             onChange={() => onToggleSubcategory(subcategory.id)}
-                            className="w-4 h-4 text-[#6DB33F] border-gray-300 rounded focus:ring-[#6DB33F] cursor-pointer"
+                            className="w-4 h-4 text-[var(--brand-primary)] border-gray-300 rounded focus:ring-[var(--brand-primary)] cursor-pointer"
                           />
                           <span className="text-sm font-medium text-gray-700 group-hover:text-gray-900">
                             {subcategory.name}
@@ -230,7 +230,7 @@ export function FilterDrawer({
           </Button>
           <Button
             onClick={onClose}
-            className="flex-1 bg-gradient-to-r from-[#6DB33F] to-[#5da035] hover:from-[#5da035] hover:to-[#4d8f2e] text-white font-semibold rounded-xl h-12 shadow-md hover:shadow-lg transition-all"
+            className="flex-1 bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)] hover:from-[var(--brand-primary-dark)] hover:to-[var(--brand-primary-deep)] text-white font-semibold rounded-xl h-12 shadow-md hover:shadow-lg transition-all"
           >
             Show {productsCount} Products
           </Button>

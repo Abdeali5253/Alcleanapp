@@ -1,4 +1,4 @@
-import { Minus, Plus } from "lucide-react";
+﻿import { Minus, Plus } from "lucide-react";
 import { Button } from "./ui/button";
 
 interface QuantitySelectorProps {
@@ -34,7 +34,7 @@ export function QuantitySelector({
         variant="outline"
         onClick={handleDecrease}
         disabled={quantity <= min}
-        className="h-10 w-10 p-0 rounded-xl border-2 border-gray-200 hover:border-[#6DB33F] hover:bg-[#6DB33F]/5 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+        className="h-10 w-10 p-0 rounded-xl border-2 border-gray-200 hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/5 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
       >
         <Minus size={16} className="text-gray-600" />
       </Button>
@@ -49,7 +49,7 @@ export function QuantitySelector({
         variant="outline"
         onClick={handleIncrease}
         disabled={quantity >= max}
-        className="h-10 w-10 p-0 rounded-xl border-2 border-gray-200 hover:border-[#6DB33F] hover:bg-[#6DB33F]/5 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+        className="h-10 w-10 p-0 rounded-xl border-2 border-gray-200 hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/5 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
       >
         <Plus size={16} className="text-gray-600" />
       </Button>

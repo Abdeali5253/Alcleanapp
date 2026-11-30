@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import { Tag, TrendingDown } from "lucide-react";
 import { UnifiedHeader } from "./UnifiedHeader";
 import { ProductCard } from "./ProductCard";
-import { Product } from "../types/shopify";
-import { getProductsByCollection } from "../lib/shopify";
+import { Product } from "../types/storefront";
+import { getProductsByCollection } from "../lib/storefront";
 import { ProductCardSkeleton } from "./ProductCardSkeleton";
 import { toast } from "sonner";
 import { cartService } from "../lib/cart";
@@ -29,20 +29,19 @@ export function SupremeOffers() {
       try {
         setLoading(true);
 
-        // Fetch from supreme-offer collection
-        let offerProducts = await getProductsByCollection("supreme-offer", 250);
+        // ERP merchandising collection used by the custom storefront.
+        let offerProducts = await getProductsByCollection("sale", 250).catch(() => []);
 
         console.log(
-          `[SupremeOffers] Loaded ${offerProducts.length} products from supreme-offer collection`,
+          `[SupremeOffers] Loaded ${offerProducts.length} products from sale collection`,
         );
 
-        // If no products in supreme-offer, show all products on sale
+        // If no sale collection is configured, keep the page useful with best sellers.
         if (offerProducts.length === 0) {
-          const { getAllProducts } = await import("../lib/shopify");
-          const allProducts = await getAllProducts(250);
-          offerProducts = allProducts.filter((p) => p.onSale);
+          const { getBestSellers } = await import("../lib/storefront");
+          offerProducts = await getBestSellers(24);
           console.log(
-            `[SupremeOffers] No supreme-offer collection, showing ${offerProducts.length} products on sale`,
+            `[SupremeOffers] No sale collection, showing ${offerProducts.length} best sellers`,
           );
         }
 

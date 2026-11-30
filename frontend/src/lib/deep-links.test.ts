@@ -1,4 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("./storefront", () => ({
+  resolveStorePath: vi.fn(async (path: string) =>
+    path.includes("old-product")
+      ? { type: "product", handle: "surface-cleaner", variant: "SC-LEMON-1L" }
+      : { type: "not_found" },
+  ),
+}));
 import { getAllowedDeepLinkPath } from "./deep-links";
 
 describe("deep-link allowlist", () => {
@@ -7,8 +15,14 @@ describe("deep-link allowlist", () => {
     "https://alclean.pk/account?ignored=1",
     "alclean://account",
     "com.alclean.app://account",
-  ])("accepts the exact account destination: %s", (url) => {
-    expect(getAllowedDeepLinkPath(url)).toBe("/account");
+  ])("accepts the exact account destination: %s", async (url) => {
+    await expect(getAllowedDeepLinkPath(url)).resolves.toBe("/account");
+  });
+
+  it("resolves storefront product links to a canonical product and variant", async () => {
+    await expect(getAllowedDeepLinkPath("https://alclean.pk/products/old-product")).resolves.toBe(
+      "/product/surface-cleaner?variant=SC-LEMON-1L",
+    );
   });
 
   it.each([
@@ -22,7 +36,7 @@ describe("deep-link allowlist", () => {
     "alclean://account/extra",
     "javascript:alert(1)",
     "not a url",
-  ])("rejects hostile or non-allowlisted destinations: %s", (url) => {
-    expect(getAllowedDeepLinkPath(url)).toBeNull();
+  ])("rejects hostile or non-allowlisted destinations: %s", async (url) => {
+    await expect(getAllowedDeepLinkPath(url)).resolves.toBeNull();
   });
 });

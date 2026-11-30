@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronLeft, Save } from "lucide-react";
 import { authService, User } from "../lib/auth";
@@ -41,7 +41,7 @@ export function EditProfile() {
       // Combine first and last name
       const name = `${firstName.trim()} ${lastName.trim()}`.trim();
 
-      // Save in Shopify and secure session storage before reporting success
+      // Save through the ERP and refresh secure session storage before reporting success.
       const updatedUser: User = {
         ...currentUser!,
         name,
@@ -134,29 +134,29 @@ export function EditProfile() {
                 id="email"
                 type="email"
                 value={email}
-                disabled
-                className="mt-1 bg-gray-50 text-gray-500 cursor-not-allowed"
+                onChange={(e) => setEmail(e.target.value)}
+                className="mt-1"
               />
-              <p className="text-xs text-gray-500 mt-1">Email cannot be changed</p>
+              <p className="text-xs text-gray-500 mt-1">Used for order receipts when provided.</p>
             </div>
 
             <div>
-              <Label htmlFor="phone">Phone Number (Optional)</Label>
+              <Label htmlFor="phone">Mobile number</Label>
               <Input
                 id="phone"
                 type="tel"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+92xxxxxxxxxx (use this format)"
-                className="mt-1"
+                disabled
+                className="mt-1 bg-gray-50 text-gray-500 cursor-not-allowed"
               />
+              <p className="text-xs text-gray-500 mt-1">Your verified mobile is the account identity and cannot be edited here.</p>
             </div>
           </div>
 
           <Button
             type="submit"
             disabled={isSaving}
-            className="w-full bg-[#6DB33F] hover:bg-[#5da035] flex items-center justify-center gap-2"
+            className="w-full bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)] flex items-center justify-center gap-2"
           >
             <Save size={20} />
             {isSaving ? "Saving..." : "Save Changes"}

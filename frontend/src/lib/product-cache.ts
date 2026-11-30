@@ -1,8 +1,9 @@
-import { Product } from "../types/shopify";
+import { Product } from "../types/storefront";
+import { brand, brandStorageKey } from "../config/brand";
 
-const CACHE_DURATION_MS = 24 * 60 * 60 * 1000;
-const REFRESH_AFTER_MS = 6 * 60 * 60 * 1000;
-const DATABASE_NAME = "alclean-public-cache";
+const CACHE_DURATION_MS = 5 * 60 * 1000;
+const REFRESH_AFTER_MS = 5 * 60 * 1000;
+const DATABASE_NAME = brandStorageKey("public-cache");
 const STORE_NAME = "products";
 
 interface CacheData {
@@ -13,7 +14,7 @@ interface CacheData {
 }
 
 class ProductCacheService {
-  private readonly CACHE_VERSION = "2.0.0";
+  private readonly CACHE_VERSION = "3.0.0-erp";
   private readonly memoryCache = new Map<string, CacheData>();
   private databasePromise: Promise<IDBDatabase | null> | null = null;
   private midnightRefreshScheduled = false;
@@ -23,11 +24,11 @@ class ProductCacheService {
   }
 
   private getLegacyCacheKey(key: string): string {
-    return `alclean_products_cache_${key}`;
+    return `${brandStorageKey("products_cache")}_${key}`;
   }
 
   private getLegacyTimestampKey(key: string): string {
-    return `alclean_products_cache_timestamp_${key}`;
+    return `${brandStorageKey("products_cache_timestamp")}_${key}`;
   }
 
   private openDatabase(): Promise<IDBDatabase | null> {
@@ -165,7 +166,7 @@ class ProductCacheService {
       localStorage.removeItem(this.getLegacyTimestampKey(key));
     } else {
       Object.keys(localStorage)
-        .filter((entry) => entry.startsWith("alclean_products_cache"))
+        .filter((entry) => entry.startsWith(brandStorageKey("products_cache")))
         .forEach((entry) => localStorage.removeItem(entry));
     }
   }
@@ -196,7 +197,7 @@ class ProductCacheService {
     this.midnightRefreshScheduled = true;
     window.setTimeout(() => {
       void this.clearCache().then(() => {
-        window.dispatchEvent(new CustomEvent("alclean-cache-cleared"));
+        window.dispatchEvent(new CustomEvent(`${brand.code}-cache-cleared`));
         this.midnightRefreshScheduled = false;
         this.scheduleMidnightRefresh();
       });
@@ -205,7 +206,7 @@ class ProductCacheService {
 
   forceRefresh(): void {
     void this.clearCache().then(() => {
-      window.dispatchEvent(new CustomEvent("alclean-cache-cleared"));
+      window.dispatchEvent(new CustomEvent(`${brand.code}-cache-cleared`));
     });
   }
 }

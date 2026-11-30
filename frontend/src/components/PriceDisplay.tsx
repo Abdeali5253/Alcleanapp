@@ -1,4 +1,4 @@
-interface PriceDisplayProps {
+﻿interface PriceDisplayProps {
   price: number;
   originalPrice?: number;
   size?: "sm" | "md" | "lg" | "xl";
@@ -39,7 +39,7 @@ export function PriceDisplay({
   if (!originalPrice || originalPrice <= price) {
     return (
       <div className={`flex items-baseline gap-2 ${className}`}>
-        <span className={`text-[#6DB33F] font-bold ${sizeClasses.price}`}>
+        <span className={`text-[var(--brand-primary)] font-bold ${sizeClasses.price}`}>
           Rs.{price.toLocaleString()}
         </span>
       </div>
@@ -51,7 +51,7 @@ export function PriceDisplay({
   return (
     <div className={className}>
       <div className="flex items-baseline gap-2">
-        <span className={`text-[#6DB33F] font-bold ${sizeClasses.price}`}>
+        <span className={`text-[var(--brand-primary)] font-bold ${sizeClasses.price}`}>
           Rs.{price.toLocaleString()}
         </span>
         <span className={`text-gray-400 line-through font-medium ${sizeClasses.original}`}>

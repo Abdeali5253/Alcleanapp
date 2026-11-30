@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useTheme } from "next-themes";
 import { Toaster as Sonner, ToasterProps } from "sonner";
@@ -15,7 +15,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         style: {
           background: "#1f2937",
           color: "#f9fafb",
-          border: "1px solid #6DB33F",
+          border: "1px solid var(--brand-primary)",
           boxShadow:
             "0 18px 40px rgba(15, 23, 42, 0.28)",
         },

@@ -1,16 +1,19 @@
 import fs from "fs";
 import path from "path";
 import cron from "node-cron";
-import { sendNotificationToUser } from "../routes/notifications.js";
-import {
-  getTrackingOrdersFromFinac,
-  getTrackingNotificationSnapshot,
-} from "../routes/orders.js";
+import fetch from "node-fetch";
+import { notificationUserIdForMobile, sendNotificationToUser } from "../routes/notifications.js";
 
-interface TrackingNotificationState {
-  [orderId: string]: { fingerprint: string; notifiedAt: string };
+interface Assignment {
+  order_id?: string;
+  phone?: string;
+  courier?: string;
+  tracking_number?: string;
+  status?: string;
+  updated_at?: string;
 }
 
+interface TrackingNotificationState { [orderId: string]: { fingerprint: string; notifiedAt: string } }
 const DATA_DIR = path.join(process.cwd(), "data");
 const STATE_FILE = path.join(DATA_DIR, "tracking-notification-state.json");
 const DEFAULT_CRON_SCHEDULE = "0 12,17 * * *";
@@ -18,13 +21,8 @@ const DEFAULT_TIME_ZONE = "Asia/Karachi";
 let checkInProgress = false;
 
 function loadState(): TrackingNotificationState {
-  try {
-    if (!fs.existsSync(STATE_FILE)) return {};
-    return JSON.parse(fs.readFileSync(STATE_FILE, "utf8"));
-  } catch (error) {
-    console.error("[Tracking Notifications] Failed to load state:", error);
-    return {};
-  }
+  try { return fs.existsSync(STATE_FILE) ? JSON.parse(fs.readFileSync(STATE_FILE, "utf8")) : {}; }
+  catch { return {}; }
 }
 
 function saveState(state: TrackingNotificationState): void {
@@ -34,129 +32,49 @@ function saveState(state: TrackingNotificationState): void {
   fs.renameSync(temporaryFile, STATE_FILE);
 }
 
-function getFingerprint(snapshot: {
-  trackingNumber?: string;
-  status: string;
-  trackingStatusText: string;
-  trackingLastUpdated?: string;
-}): string {
-  return [
-    snapshot.trackingNumber || "",
-    snapshot.status,
-    snapshot.trackingStatusText,
-    snapshot.trackingLastUpdated || "",
-  ].join("|");
+async function fetchAssignments(): Promise<Assignment[]> {
+  const url = process.env.TRACKING_ASSIGNMENTS_URL || "https://app.albizco.com/end_points/get_tracking.php?company_type=Alclean";
+  const response = await fetch(url, { headers: { Accept: "application/json" } });
+  if (!response.ok) throw new Error(`Tracking assignments returned ${response.status}`);
+  const payload: any = await response.json();
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.data)) return payload.data;
+  return [];
 }
 
 export async function runTrackingNotificationCheck(): Promise<void> {
-  if (checkInProgress) {
-    console.log("[Tracking Notifications] Previous check is still running");
-    return;
-  }
-
+  if (checkInProgress) return;
   checkInProgress = true;
   const state = loadState();
-  let checked = 0;
-  let sent = 0;
-
   try {
-    // Finac supplies the courier and tracking number. Shopify is used only to
-    // resolve the order to the authenticated customer who owns the FCM token.
-    const orders = await getTrackingOrdersFromFinac();
-    console.log(
-      `[Tracking Notifications] Checking ${orders.length} Finac assignment(s)`,
-    );
-
-    for (const order of orders) {
-      try {
-        if (!order.customerId) continue;
-
-        checked++;
-        const snapshot = await getTrackingNotificationSnapshot(order);
-        if (!snapshot.trackingNumber) continue;
-
-        const fingerprint = getFingerprint(snapshot);
-        if (state[order.id]?.fingerprint === fingerprint) continue;
-
-        const result = await sendNotificationToUser({
-          userId: order.customerId,
-          title: `Tracking update for ${order.orderNumber}`,
-          body: snapshot.latestCheckpoint?.details
-            ? `${snapshot.trackingStatusText}: ${snapshot.latestCheckpoint.details}`
-            : snapshot.trackingStatusText || `Your order is ${snapshot.status}.`,
-          type: "order_update",
-          data: {
-            orderId: order.id,
-            orderNumber: order.orderNumber,
-            trackingNumber: snapshot.trackingNumber,
-            status: snapshot.status,
-            deepLink: "/tracking",
-          },
-        });
-
-        if (result.success > 0) {
-          state[order.id] = {
-            fingerprint,
-            notifiedAt: new Date().toISOString(),
-          };
-          saveState(state);
-          sent++;
-        } else if (result.failure > 0) {
-          console.warn(
-            `[Tracking Notifications] Delivery failed for ${order.orderNumber} on ${result.failure} device(s)`,
-          );
-        } else {
-          console.log(
-            `[Tracking Notifications] No registered device for customer on ${order.orderNumber}`,
-          );
-        }
-      } catch (error) {
-        console.error(
-          `[Tracking Notifications] Failed order ${order.orderNumber}:`,
-          error,
-        );
+    const assignments = await fetchAssignments();
+    for (const assignment of assignments) {
+      const orderNumber = String(assignment.order_id || "").replace(/^#/, "");
+      const userId = notificationUserIdForMobile(assignment.phone || "");
+      if (!orderNumber || !userId || !assignment.tracking_number) continue;
+      const fingerprint = [assignment.courier, assignment.tracking_number, assignment.status, assignment.updated_at].join("|");
+      if (state[orderNumber]?.fingerprint === fingerprint) continue;
+      const result = await sendNotificationToUser({
+        userId,
+        title: `Tracking update for ${orderNumber}`,
+        body: assignment.status || `${assignment.courier || "Courier"} tracking ${assignment.tracking_number} is now available.`,
+        type: "order_update",
+        data: { orderNumber, trackingNumber: assignment.tracking_number, status: assignment.status || "with_courier", deepLink: "/tracking" },
+      });
+      if (result.success > 0) {
+        state[orderNumber] = { fingerprint, notifiedAt: new Date().toISOString() };
+        saveState(state);
       }
     }
-
-    console.log(
-      `[Tracking Notifications] Complete: ${checked} checked, ${sent} notified`,
-    );
-  } catch (error) {
-    console.error("[Tracking Notifications] Check failed:", error);
-  } finally {
-    checkInProgress = false;
-  }
+  } catch (error) { console.error("[Tracking Notifications] Check failed:", error); }
+  finally { checkInProgress = false; }
 }
 
 export function startTrackingNotificationScheduler(): void {
-  if (process.env.TRACKING_NOTIFICATIONS_ENABLED === "false") {
-    console.log("[Tracking Notifications] Scheduler disabled");
-    return;
-  }
-
-  const configuredSchedule =
-    process.env.TRACKING_NOTIFICATION_CRON || DEFAULT_CRON_SCHEDULE;
-  const timeZone =
-    process.env.TRACKING_NOTIFICATION_TIME_ZONE || DEFAULT_TIME_ZONE;
-  const schedule = cron.validate(configuredSchedule)
-    ? configuredSchedule
-    : DEFAULT_CRON_SCHEDULE;
-
-  if (schedule !== configuredSchedule) {
-    console.warn(
-      `[Tracking Notifications] Invalid cron "${configuredSchedule}"; using "${DEFAULT_CRON_SCHEDULE}"`,
-    );
-  }
-
-  cron.schedule(
-    schedule,
-    () => {
-      void runTrackingNotificationCheck();
-    },
-    { timezone: timeZone },
-  );
-
-  console.log(
-    `[Tracking Notifications] Scheduled with cron "${schedule}" in ${timeZone}`,
-  );
+  if (process.env.TRACKING_NOTIFICATIONS_ENABLED === "false") return;
+  const configured = process.env.TRACKING_NOTIFICATION_CRON || DEFAULT_CRON_SCHEDULE;
+  const schedule = cron.validate(configured) ? configured : DEFAULT_CRON_SCHEDULE;
+  const timezone = process.env.TRACKING_NOTIFICATION_TIME_ZONE || DEFAULT_TIME_ZONE;
+  cron.schedule(schedule, () => void runTrackingNotificationCheck(), { timezone });
+  console.log(`[Tracking Notifications] Scheduled with cron "${schedule}" in ${timezone}`);
 }

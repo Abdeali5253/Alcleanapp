@@ -31,13 +31,9 @@ node scripts/normalize-ios-package-paths.mjs
 
 for package_dir in \
   node_modules/@aparajita/capacitor-secure-storage \
-  node_modules/@capacitor-firebase/authentication \
   node_modules/@capacitor-firebase/messaging \
   node_modules/@capacitor/app \
-  node_modules/@capacitor/browser \
-  node_modules/@capacitor/inappbrowser \
-  node_modules/@capacitor/local-notifications \
-  ios/capacitor-cordova-ios-plugins/sources/CordovaPluginInappbrowser
+  node_modules/@capacitor/local-notifications
 do
   if [ ! -d "$package_dir" ]; then
     echo "error: Capacitor sync did not create required package: $package_dir"
@@ -46,8 +42,8 @@ do
 done
 
 # The archive action intentionally disables automatic package resolution.
-# Keep the committed Package.resolved file; it pins transitive packages such
-# as KeychainSwift and OSInAppBrowserLib for the archive action.
+# Keep the committed Package.resolved file; it pins native messaging and
+# secure-storage dependencies for the archive action.
 xcodebuild -resolvePackageDependencies \
   -project "$FRONTEND_DIR/ios/App/App.xcodeproj" \
   -scheme App

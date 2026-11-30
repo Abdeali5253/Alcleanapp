@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Backend Status Indicator
  * Shows connection status with backend endpoints
  */
@@ -6,6 +6,7 @@
 import { useState, useEffect } from "react";
 import { AlertCircle, CheckCircle, XCircle, RefreshCw } from "lucide-react";
 import { BACKEND_URL } from "../lib/base-url";
+import { brand } from "../config/brand";
 
 export function BackendStatus() {
   const [status, setStatus] = useState<
@@ -85,9 +86,9 @@ export function BackendStatus() {
           <div className="flex items-center gap-3">
             <CheckCircle className="w-5 h-5 text-green-600" />
             <div>
-              <p className="text-green-900">Backend Connected ✓</p>
+              <p className="text-green-900">Backend Connected âœ“</p>
               <p className="text-green-700 text-sm">
-                Shopify integration working
+                {brand.name} ERP integration working
               </p>
             </div>
           </div>
@@ -95,7 +96,7 @@ export function BackendStatus() {
             onClick={() => setShowDetails(!showDetails)}
             className="text-green-600 hover:text-green-800"
           >
-            ×
+            Ã—
           </button>
         </div>
       </div>
@@ -129,7 +130,7 @@ export function BackendStatus() {
           ) : (
             <div className="mt-3 p-3 bg-white rounded border border-red-200 text-sm">
               <p className="text-red-900 mb-2">
-                ⚠️ Orders will save locally but won't sync to Shopify
+                âš ï¸ Orders cannot be placed until the {brand.name} API is reachable
               </p>
 
               <div className="space-y-2 text-red-800">

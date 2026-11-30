@@ -8,15 +8,14 @@ import {
   useLocation,
 } from "react-router-dom";
 import { Wishlist } from "./components/Wishlist";
-import { Products } from "./components/Products";
+import { ProductsErp } from "./components/ProductsErp";
 import { ProductDetail } from "./components/ProductDetail";
 import { Cart } from "./components/Cart";
-import { Tracking } from "./components/Tracking";
-import { Account } from "./components/Account";
+import { TrackingErp } from "./components/TrackingErp";
+import { AccountErp } from "./components/AccountErp";
 import { EditProfile } from "./components/EditProfile";
 import { HelpSupport } from "./components/HelpSupport";
-import { Checkout } from "./components/Checkout";
-import { CheckoutSuccess } from "./components/CheckoutWebView";
+import { CheckoutErp } from "./components/CheckoutErp";
 import { ContactUs } from "./components/ContactUs";
 import { AboutUs } from "./components/AboutUs";
 import { NotificationInbox } from "./components/NotificationInbox";
@@ -28,12 +27,14 @@ import { SupremeOffers } from "./components/SupremeOffers";
 import { BackendStatus } from "./components/BackendStatus";
 import { Toaster } from "./components/ui/sonner";
 import { notificationService } from "./lib/notifications";
-import { Home } from "./components/Home";
+import { HomeErp } from "./components/HomeErp";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { App as CapApp } from "@capacitor/app";
 import { toast } from "sonner";
 import { authService } from "./lib/auth";
 import { getAllowedDeepLinkPath } from "./lib/deep-links";
+import { brand, isAlbizco } from "./config/brand";
+import { QuotationRequest } from "./components/QuotationRequest";
 
 type StatusBarStyle = "DARK" | "LIGHT" | "DEFAULT";
 interface StatusBarPlugin {
@@ -51,6 +52,12 @@ function AppContent() {
   const [showBackendStatus, setShowBackendStatus] = useState(true);
   const didRequestNativeNotifications = useRef(false);
   const notificationRetryTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (brand.code !== "alclean" || showSplash || localStorage.getItem("alclean_legacy_reset_notice") !== "pending") return;
+    toast.info("Alclean has moved to its new store. Your old cart and wishlist were reset so current prices and options can be loaded safely.", { duration: 7000 });
+    localStorage.setItem("alclean_legacy_reset_notice", "shown");
+  }, [showSplash]);
 
   const attemptNativeNotificationSetup = async (trigger: string) => {
     try {
@@ -211,7 +218,7 @@ function AppContent() {
       try {
         if (!url) return;
 
-        const path = getAllowedDeepLinkPath(url);
+        const path = await getAllowedDeepLinkPath(url);
         if (path) navigate(path, { replace: true });
       } catch (e) {
         console.log("[DeepLink] Failed to parse url:", url, e);
@@ -251,10 +258,10 @@ function AppContent() {
       }
     };
 
-    window.addEventListener("alclean-notification-toast", handleNotification);
+    window.addEventListener(`${brand.code}-notification-toast`, handleNotification);
     return () =>
       window.removeEventListener(
-        "alclean-notification-toast",
+        `${brand.code}-notification-toast`,
         handleNotification,
       );
   }, [navigate]);
@@ -264,22 +271,24 @@ function AppContent() {
   return (
     <div className="min-h-screen bg-gray-50 app-shell">
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<HomeErp />} />
         <Route
           path="/preview_page.html"
           element={<Navigate to="/" replace />}
         />
-        <Route path="/products" element={<Products />} />
+        <Route path="/products" element={<ProductsErp />} />
         <Route path="/product/:id" element={<ProductDetail />} />
         <Route path="/cart" element={<Cart />} />
-        <Route path="/tracking" element={<Tracking />} />
+        <Route path="/tracking" element={<TrackingErp />} />
         <Route path="/wishlist" element={<Wishlist />} />
-        <Route path="/account" element={<Account />} />
+        <Route path="/account" element={<AccountErp />} />
         <Route path="/accounts" element={<Navigate to="/account" replace />} />
         <Route path="/edit-profile" element={<EditProfile />} />
         <Route path="/help-support" element={<HelpSupport />} />
-        <Route path="/checkout" element={<Checkout />} />
-        <Route path="/checkout/success" element={<CheckoutSuccess />} />
+        <Route path="/checkout" element={<CheckoutErp />} />
+        <Route path="/quotation" element={isAlbizco ? <QuotationRequest/> : <Navigate to="/" replace />} />
+        <Route path="/quote" element={isAlbizco ? <Navigate to="/quotation" replace /> : <Navigate to="/" replace />} />
+        <Route path="/checkout/success" element={<Navigate to="/tracking" replace />} />
         <Route path="/contact" element={<ContactUs />} />
         <Route path="/about" element={<AboutUs />} />
         <Route path="/notifications" element={<NotificationInbox />} />

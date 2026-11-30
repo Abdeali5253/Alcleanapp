@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { 
   Bell, 
@@ -14,6 +14,7 @@ import {
 import { Button } from "./ui/button";
 import { notificationService, PushNotification } from "../lib/notifications";
 import { UnifiedHeader } from "./UnifiedHeader";
+import { brand } from "../config/brand";
 
 export function NotificationInbox() {
   const navigate = useNavigate();
@@ -29,10 +30,10 @@ export function NotificationInbox() {
       loadNotifications();
     };
 
-    window.addEventListener("alclean-notification", handleNewNotification);
+    window.addEventListener(`${brand.code}-notification`, handleNewNotification);
 
     return () => {
-      window.removeEventListener("alclean-notification", handleNewNotification);
+      window.removeEventListener(`${brand.code}-notification`, handleNewNotification);
     };
   }, []);
 
@@ -177,14 +178,14 @@ export function NotificationInbox() {
             <Button
               variant={filter === "all" ? "default" : "outline"}
               onClick={() => setFilter("all")}
-              className={filter === "all" ? "bg-[#6DB33F] hover:bg-[#5da035]" : ""}
+              className={filter === "all" ? "bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]" : ""}
             >
               All ({notifications.length})
             </Button>
             <Button
               variant={filter === "unread" ? "default" : "outline"}
               onClick={() => setFilter("unread")}
-              className={filter === "unread" ? "bg-[#6DB33F] hover:bg-[#5da035]" : ""}
+              className={filter === "unread" ? "bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]" : ""}
             >
               Unread ({unreadCount})
             </Button>

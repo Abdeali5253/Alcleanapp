@@ -1,23 +1,8 @@
 import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { brand } from "../config/brand";
 
-const heroImages = [
-  {
-    url: "https://alclean.pk/cdn/shop/files/alcl_2.jpg?v=1747822069&width=1500",
-    title: "Premium Cleaning Solutions",
-    subtitle: "Professional-grade products for your home",
-  },
-  {
-    url: "https://alclean.pk/cdn/shop/files/alcl_3.jpg?v=1747822122&width=1500",
-    title: "Sparkling Clean Spaces",
-    subtitle: "Transform your home with AlClean",
-  },
-  {
-    url: "https://alclean.pk/cdn/shop/files/alcl_1.jpg?v=1747822200&width=1500",
-    title: "Professional Quality",
-    subtitle: "Trusted by cleaning professionals",
-  },
-];
+const heroImages = brand.hero;
 
 export function HeroCarousel() {
   const [currentSlide, setCurrentSlide] = useState(0);

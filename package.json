@@ -9,6 +9,7 @@
     "dev:backend": "npm --prefix backend run dev",
     "build": "npm run build:frontend && npm run build:backend",
     "build:frontend": "npm --prefix frontend run build",
+    "build:albizco": "npm --prefix frontend run build:albizco && npm run build:backend",
     "build:backend": "npm --prefix backend run build",
     "start": "npm run start:backend",
     "start:backend": "npm --prefix backend run start",

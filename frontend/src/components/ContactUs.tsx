@@ -1,6 +1,7 @@
-import { ChevronLeft, MapPin, Phone, Mail } from "lucide-react";
+﻿import { ChevronLeft, MapPin, Phone, Mail } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Logo } from "./Logo";
+import { brand } from "../config/brand";
 
 interface Location {
   city: string;
@@ -20,9 +21,9 @@ const locations: Location[] = [
     address: "Shop no 1, Husamia Manzil, Kutcury Road, Pakistan Chowk, Karachi, Pakistan",
     phone: "+92 21 32621680",
     mobile: ["+92 334 3353327", "+92 300 7252536"],
-    email: "info@alclean.pk",
+    email: brand.email,
     corporateSales: "+92 335 3444053",
-    corporateEmail: "quaid@alclean.pk"
+    corporateEmail: brand.corporateEmail
   },
   {
     city: "LAHORE",
@@ -70,7 +71,7 @@ export function ContactUs() {
 
       <main className="max-w-md mx-auto px-4 py-6">
         <h1 className="text-gray-900 text-2xl mb-2">Contact Us</h1>
-        <p className="text-gray-600 mb-6">Get in touch with our team at any of our locations</p>
+        <p className="text-gray-600 mb-6">Get in touch with the {brand.name} team at any of our locations</p>
 
         <div className="space-y-6">
           {locations.map((location, index) => (
@@ -80,7 +81,7 @@ export function ContactUs() {
             >
               <div className="mb-4">
                 <h2 className="text-gray-900 text-xl mb-1">{location.city}</h2>
-                <p className="text-[#6DB33F]">{location.type}</p>
+                <p className="text-[var(--brand-primary)]">{location.type}</p>
               </div>
 
               <div className="space-y-4">
@@ -96,7 +97,7 @@ export function ContactUs() {
                     <Phone size={20} className="text-gray-400 flex-shrink-0" />
                     <div>
                       <p className="text-gray-600 text-sm mb-1">Contact No</p>
-                      <a href={`tel:${location.phone}`} className="text-gray-900 hover:text-[#6DB33F]">
+                      <a href={`tel:${location.phone}`} className="text-gray-900 hover:text-[var(--brand-primary)]">
                         {location.phone}
                       </a>
                     </div>
@@ -113,7 +114,7 @@ export function ContactUs() {
                         <a
                           key={idx}
                           href={`tel:${mobile}`}
-                          className="block text-gray-900 hover:text-[#6DB33F]"
+                          className="block text-gray-900 hover:text-[var(--brand-primary)]"
                         >
                           {mobile}
                         </a>
@@ -130,7 +131,7 @@ export function ContactUs() {
                       <p className="text-gray-600 text-sm mb-1">Email</p>
                       <a
                         href={`mailto:${location.email}`}
-                        className="text-gray-900 hover:text-[#6DB33F]"
+                        className="text-gray-900 hover:text-[var(--brand-primary)]"
                       >
                         {location.email}
                       </a>
@@ -145,7 +146,7 @@ export function ContactUs() {
                     <div className="space-y-2">
                       <a
                         href={`tel:${location.corporateSales}`}
-                        className="flex items-center gap-2 text-gray-900 hover:text-[#6DB33F]"
+                        className="flex items-center gap-2 text-gray-900 hover:text-[var(--brand-primary)]"
                       >
                         <Phone size={16} />
                         {location.corporateSales}
@@ -153,7 +154,7 @@ export function ContactUs() {
                       {location.corporateEmail && (
                         <a
                           href={`mailto:${location.corporateEmail}`}
-                          className="flex items-center gap-2 text-gray-900 hover:text-[#6DB33F]"
+                          className="flex items-center gap-2 text-gray-900 hover:text-[var(--brand-primary)]"
                         >
                           <Mail size={16} />
                           {location.corporateEmail}

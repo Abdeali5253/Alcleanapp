@@ -2,6 +2,9 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
 import { authService } from "./lib/auth";
+import { applyBrandToDocument, brand } from "./config/brand";
+
+applyBrandToDocument();
 
 async function bootstrap(): Promise<void> {
   const rootElement = document.getElementById("root");
@@ -10,7 +13,7 @@ async function bootstrap(): Promise<void> {
   const root = createRoot(rootElement);
   root.render(
     <main
-      aria-label="Starting AlClean"
+      aria-label={`Starting ${brand.name}`}
       style={{
         minHeight: "100vh",
         display: "grid",
@@ -21,7 +24,7 @@ async function bootstrap(): Promise<void> {
       }}
     >
       <div style={{ textAlign: "center" }}>
-        <img src="/logo.png" alt="AlClean" width="112" height="48" />
+        <img src={brand.logo} alt={brand.name} width="140" height="52" />
         <p>Starting securely…</p>
       </div>
     </main>,
@@ -41,7 +44,7 @@ async function bootstrap(): Promise<void> {
 void bootstrap().catch((error) => {
   const rootElement = document.getElementById("root");
   if (rootElement) {
-    rootElement.textContent = "AlClean could not start. Please reinstall or update the app.";
+    rootElement.textContent = `${brand.name} could not start. Please reinstall or update the app.`;
   }
   console.error("[Bootstrap] Fatal startup error:", error);
 });

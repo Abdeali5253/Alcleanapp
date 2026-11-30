@@ -1,6 +1,5 @@
-// Firebase Configuration for Push Notifications and Auth
+// Firebase Configuration for push notifications only.
 import { initializeApp, FirebaseApp } from "firebase/app";
-import { getAuth, Auth } from "firebase/auth";
 import {
   getMessaging,
   getToken,
@@ -22,7 +21,6 @@ const firebaseConfig = {
 
 const VAPID_KEY = import.meta.env.VITE_FIREBASE_VAPID_KEY || "";
 let app: FirebaseApp | null = null;
-let auth: Auth | null = null;
 let messaging: Messaging | null = null;
 const isNative = Capacitor.isNativePlatform();
 
@@ -59,22 +57,6 @@ export function getFirebaseMessaging(): Messaging | null {
     return null;
   } catch (error) {
     console.error("[Firebase] Messaging failed:", error);
-    return null;
-  }
-}
-
-export function getFirebaseAuth(): Auth | null {
-  if (auth) return auth;
-
-  const firebaseApp = initializeFirebase();
-  if (!firebaseApp) return null;
-
-  try {
-    auth = getAuth(firebaseApp);
-    console.log("[Firebase] Auth initialized");
-    return auth;
-  } catch (error) {
-    console.error("[Firebase] Auth failed:", error);
     return null;
   }
 }

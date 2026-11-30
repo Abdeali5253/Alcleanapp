@@ -32,13 +32,6 @@ function patchFile(relativePath, oldText, newText, description) {
 }
 
 patchFile(
-  "node_modules/@capacitor-firebase/authentication/Package.swift",
-  'swiftSettings: [\n                .define("RGCFA_INCLUDE_GOOGLE", .when(traits: ["Google"])),\n',
-  'swiftSettings: [\n                // Firebase Auth still exposes deprecated compatibility APIs used by this plugin.\n                .unsafeFlags(["-suppress-warnings"]),\n                .define("RGCFA_INCLUDE_GOOGLE", .when(traits: ["Google"])),\n',
-  "Firebase Authentication warning settings",
-);
-
-patchFile(
   "node_modules/@capacitor/app/ios/Sources/AppPlugin/AppPlugin.swift",
   '"value": Bundle.main.preferredLocalizations.first',
   '"value": Bundle.main.preferredLocalizations.first ?? ""',

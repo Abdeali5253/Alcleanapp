@@ -1,17 +1,25 @@
-import { useState, useEffect, useRef } from "react";
+﻿import { useState, useEffect, useRef } from "react";
 import { Search, X, TrendingUp, Clock, Tag } from "lucide-react";
-import { Product } from "../types/shopify";
-import { getAllProducts } from "../lib/api";
+import { Product } from "../types/storefront";
+import { getAllProducts } from "../lib/storefront";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { sortProductsInStockFirst } from "../lib/product-order";
+import { brand, brandStorageKey } from "../config/brand";
 
 interface EnhancedSearchProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-const popularSearches = [
+const popularSearches = brand.code === "albizco" ? [
+  "Corporate Gifts",
+  "Promotional Mugs",
+  "Water Bottles",
+  "Trophies",
+  "Key Chains",
+  "Power Banks",
+] : [
   "Floor Cleaner",
   "Mop Bucket",
   "Car Shampoo",
@@ -20,8 +28,8 @@ const popularSearches = [
   "Fabric Softener",
 ];
 
-const recentSearchesKey = "alclean_recent_searches";
-const cachedSearchQueryKey = "alclean_cached_search_query";
+const recentSearchesKey = brandStorageKey("recent_searches");
+const cachedSearchQueryKey = brandStorageKey("cached_search_query");
 
 export function EnhancedSearch({ isOpen, onClose }: EnhancedSearchProps) {
   const [searchQuery, setSearchQuery] = useState("");
@@ -64,12 +72,7 @@ export function EnhancedSearch({ isOpen, onClose }: EnhancedSearchProps) {
   useEffect(() => {
     const loadProducts = async () => {
       try {
-        const response = await getAllProducts();
-        if (response.success && response.products) {
-          setAllProducts(response.products);
-        } else {
-          console.error("Failed to load products:", response.error);
-        }
+        setAllProducts(await getAllProducts(500));
       } catch (error) {
         console.error("Failed to load products:", error);
       } finally {
@@ -177,7 +180,7 @@ export function EnhancedSearch({ isOpen, onClose }: EnhancedSearchProps) {
                     e.key === "Enter" && handleSearch(searchQuery)
                   }
                   placeholder="Search products, categories..."
-                  className="w-full pl-12 pr-14 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:border-[#6DB33F] focus:bg-white focus:outline-none transition-all text-base"
+                  className="w-full pl-12 pr-14 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:border-[var(--brand-primary)] focus:bg-white focus:outline-none transition-all text-base"
                 />
                 <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
                   {searchQuery && (
@@ -206,7 +209,7 @@ export function EnhancedSearch({ isOpen, onClose }: EnhancedSearchProps) {
           <div className="flex-1 overflow-y-auto">
             {loading ? (
               <div className="p-8 text-center">
-                <div className="w-8 h-8 border-4 border-[#6DB33F] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                <div className="w-8 h-8 border-4 border-[var(--brand-primary)] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
                 <p className="text-gray-500">Loading products...</p>
               </div>
             ) : !searchQuery.trim() ? (
@@ -249,7 +252,7 @@ export function EnhancedSearch({ isOpen, onClose }: EnhancedSearchProps) {
                           setSearchQuery(search);
                           handleSearch(search);
                         }}
-                        className="px-4 py-2 bg-[#6DB33F]/10 hover:bg-[#6DB33F]/20 rounded-full text-sm text-[#6DB33F] font-medium transition-colors"
+                        className="px-4 py-2 bg-[var(--brand-primary)]/10 hover:bg-[var(--brand-primary)]/20 rounded-full text-sm text-[var(--brand-primary)] font-medium transition-colors"
                       >
                         {search}
                       </button>
@@ -286,7 +289,7 @@ export function EnhancedSearch({ isOpen, onClose }: EnhancedSearchProps) {
                         key={i}
                         to={cat.link}
                         onClick={onClose}
-                        className="px-4 py-3 bg-white border border-gray-200 hover:border-[#6DB33F] rounded-xl text-sm text-gray-700 text-center transition-colors"
+                        className="px-4 py-3 bg-white border border-gray-200 hover:border-[var(--brand-primary)] rounded-xl text-sm text-gray-700 text-center transition-colors"
                       >
                         {cat.name}
                       </Link>
@@ -334,7 +337,7 @@ export function EnhancedSearch({ isOpen, onClose }: EnhancedSearchProps) {
                         {product.category}
                       </p>
                       <div className="flex items-center gap-2">
-                        <span className="text-[#6DB33F] font-bold">
+                        <span className="text-[var(--brand-primary)] font-bold">
                           Rs.{product.price.toLocaleString()}
                         </span>
                         {product.onSale && product.originalPrice && (
@@ -356,7 +359,7 @@ export function EnhancedSearch({ isOpen, onClose }: EnhancedSearchProps) {
                 <div className="p-4">
                   <button
                     onClick={() => handleSearch(searchQuery)}
-                    className="w-full py-3 bg-[#6DB33F] text-white rounded-xl font-medium hover:bg-[#5da035] transition-colors"
+                    className="w-full py-3 bg-[var(--brand-primary)] text-white rounded-xl font-medium hover:bg-[var(--brand-primary-dark)] transition-colors"
                   >
                     View all results for "{searchQuery}"
                   </button>

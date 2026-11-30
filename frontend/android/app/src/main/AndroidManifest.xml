@@ -40,6 +40,10 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="alclean.pk" android:path="/account" />
+                <data android:scheme="https" android:host="alclean.pk" android:path="/tracking" />
+                <data android:scheme="https" android:host="alclean.pk" android:path="/cart" />
+                <data android:scheme="https" android:host="alclean.pk" android:pathPrefix="/products/" />
+                <data android:scheme="https" android:host="alclean.pk" android:pathPrefix="/collections/" />
             </intent-filter>
 
             <!-- Custom scheme for app deep linking -->
@@ -47,7 +51,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="alclean" android:host="account" />
+                <data android:scheme="alclean" />
             </intent-filter>
 
         </activity>

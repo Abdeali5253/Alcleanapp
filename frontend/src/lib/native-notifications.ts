@@ -4,6 +4,7 @@
 import { Capacitor } from "@capacitor/core";
 import { BACKEND_URL } from "./base-url";
 import { authService } from "./auth";
+import { brand, brandStorageKey } from "../config/brand";
 
 const shouldLog = import.meta.env.DEV;
 
@@ -59,9 +60,9 @@ export interface NativeNotification {
   imageUrl?: string;
 }
 
-const NOTIFICATIONS_STORAGE_KEY = "alclean_notifications";
-const FCM_TOKEN_STORAGE_KEY = "alclean_fcm_token";
-const NOTIFICATION_SETTINGS_KEY = "alclean_notification_settings";
+const NOTIFICATIONS_STORAGE_KEY = brandStorageKey("notifications");
+const FCM_TOKEN_STORAGE_KEY = brandStorageKey("fcm_token");
+const NOTIFICATION_SETTINGS_KEY = brandStorageKey("notification_settings");
 
 class NativeNotificationService {
   private fcmToken: string | null = null;
@@ -443,7 +444,7 @@ class NativeNotificationService {
 
     // Handle FCM structure where title/body might be in notification.notification
     const title =
-      notification?.notification?.title || notification?.title || "AlClean";
+      notification?.notification?.title || notification?.title || brand.name;
     const body = notification?.notification?.body || notification?.body || "";
     const imageUrl =
       notification?.notification?.image || notification?.data?.imageUrl;
@@ -478,11 +479,11 @@ class NativeNotificationService {
         nativeNotif.title,
       );
       window.dispatchEvent(
-        new CustomEvent("alclean-notification-toast", { detail: nativeNotif }),
+        new CustomEvent(`${brand.code}-notification-toast`, { detail: nativeNotif }),
       );
 
       // Also dispatch generic event for inbox refresh
-      window.dispatchEvent(new CustomEvent("alclean-notification"));
+      window.dispatchEvent(new CustomEvent(`${brand.code}-notification`));
     } catch (e) {
       logError("NativeNotif", "Failed to dispatch event", e);
     }
@@ -570,7 +571,6 @@ class NativeNotificationService {
         token,
         platform: Capacitor.getPlatform(),
         timestamp: new Date().toISOString(),
-        userId: user?.id,
       };
       log("NativeNotif", "Registration payload prepared", {
         platform: payload.platform,
@@ -583,6 +583,8 @@ class NativeNotificationService {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "X-App-Platform": Capacitor.getPlatform(),
+          "X-Storefront-Site": brand.code,
           ...(user?.accessToken
             ? { Authorization: `Bearer ${user.accessToken}` }
             : {}),
@@ -639,11 +641,11 @@ class NativeNotificationService {
         title: options.title,
         body: options.body,
         largeBody: options.body,
-        summaryText: "AlClean",
+        summaryText: brand.name,
         extra: options.extra,
-        iconColor: "#6DB33F",
+        iconColor: brand.palette.primary,
         sound: "default",
-        channelId: "alclean_high_priority_v1", // Using a fresh channel ID
+        channelId: `${brand.code}_high_priority_v1`,
         allowHtml: true,
         smallIcon: "ic_stat_notification",
       };
@@ -741,22 +743,22 @@ class NativeNotificationService {
       log("LocalNotif", "Creating notification channels...");
 
       await LocalNotifications.createChannel({
-        id: "alclean_high_priority_v1",
+        id: `${brand.code}_high_priority_v1`,
         name: "Urgent Updates",
         description:
-          "Important AlClean notifications that pop up even if app is open",
+          `Important ${brand.name} notifications that pop up even if app is open`,
         importance: 5,
         visibility: 1,
         sound: "default",
         vibration: true,
         lights: true,
-        lightColor: "#6DB33F",
+        lightColor: brand.palette.primary,
       });
 
       await LocalNotifications.createChannel({
-        id: "alclean_default",
+        id: `${brand.code}_default`,
         name: "Standard Notifications",
-        description: "General AlClean notifications",
+        description: `General ${brand.name} notifications`,
         importance: 3,
         visibility: 1,
         sound: "default",
@@ -764,7 +766,7 @@ class NativeNotificationService {
       });
 
       await LocalNotifications.createChannel({
-        id: "alclean_orders",
+        id: `${brand.code}_orders`,
         name: "Order Updates",
         description: "Updates about your orders",
         importance: 4,
@@ -773,7 +775,7 @@ class NativeNotificationService {
       });
 
       await LocalNotifications.createChannel({
-        id: "alclean_promotions",
+        id: `${brand.code}_promotions`,
         name: "Promotions & Offers",
         description: "Discounts and special offers",
         importance: 3,

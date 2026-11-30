@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import logoImage from "../assets/logo.png";
+import { brand } from "../config/brand";
 
 interface LogoProps {
   className?: string;
@@ -16,8 +16,8 @@ export function Logo({ className = "", linkTo = "/", size = "md" }: LogoProps) {
 
   const logoContent = (
     <img
-      src={logoImage}
-      alt="AlClean"
+      src={brand.logo}
+      alt={brand.name}
       className={`${sizeClasses[size]} object-contain ${className}`}
     />
   );

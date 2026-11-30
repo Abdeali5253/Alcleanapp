@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+﻿import { useState, useRef } from "react";
 import { Check, ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { createPortal } from "react-dom";
 
@@ -58,8 +58,8 @@ export function QuickFilters({
 
   const sortOptions = [
     { value: "featured", label: "Featured" },
-    { value: "price-low", label: "Price ↑" },
-    { value: "price-high", label: "Price ↓" },
+    { value: "price-low", label: "Price â†‘" },
+    { value: "price-high", label: "Price â†“" },
     { value: "name", label: "A-Z" },
     { value: "discount", label: "Discount" },
   ];
@@ -88,7 +88,7 @@ export function QuickFilters({
               : "bg-white border border-gray-200 text-gray-600"
           }`}
         >
-          ✓ Stock
+          âœ“ Stock
         </button>
 
         {/* Price Dropdown */}
@@ -101,7 +101,7 @@ export function QuickFilters({
             }}
             className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               currentFilters.priceRange !== "all"
-                ? "bg-[#6DB33F] text-white"
+                ? "bg-[var(--brand-primary)] text-white"
                 : "bg-white border border-gray-200 text-gray-600"
             }`}
           >
@@ -147,7 +147,7 @@ export function QuickFilters({
                       >
                         {option.label}
                         {currentFilters.priceRange === option.value && (
-                          <Check size={12} className="text-[#6DB33F]" />
+                          <Check size={12} className="text-[var(--brand-primary)]" />
                         )}
                       </button>
                     ))}
@@ -207,7 +207,7 @@ export function QuickFilters({
                       >
                         {option.label}
                         {currentFilters.sortBy === option.value && (
-                          <Check size={12} className="text-[#6DB33F]" />
+                          <Check size={12} className="text-[var(--brand-primary)]" />
                         )}
                       </button>
                     ))}
@@ -241,7 +241,7 @@ export function QuickFilters({
             </span>
           )}
           {currentFilters.priceRange !== "all" && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#6DB33F]/10 text-[#6DB33F] rounded-full text-[10px] font-medium">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[var(--brand-primary)]/10 text-[var(--brand-primary)] rounded-full text-[10px] font-medium">
               {
                 priceOptions.find((o) => o.value === currentFilters.priceRange)
                   ?.label

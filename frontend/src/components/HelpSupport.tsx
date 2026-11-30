@@ -1,8 +1,9 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown, ChevronUp, MessageCircle, Phone } from "lucide-react";
 import { Button } from "./ui/button";
 import { Logo } from "./Logo";
+import { brand } from "../config/brand";
 
 interface FAQ {
   question: string;
@@ -24,7 +25,7 @@ const faqs: FAQ[] = [
   {
     category: "Delivery",
     question: "How long does delivery take?",
-    answer: "Delivery time depends on your location:\n\n• Karachi: 1-2 business days\n• Lahore: 1-2 business days\n• Islamabad/Rawalpindi: 1-2 business days\n• Other cities: 4-5 business days\n\nOrders are processed within 24 hours of confirmation. You will receive tracking information once your order is shipped."
+    answer: "Delivery time depends on your location:\n\nâ€¢ Karachi: 1-2 business days\nâ€¢ Lahore: 1-2 business days\nâ€¢ Islamabad/Rawalpindi: 1-2 business days\nâ€¢ Other cities: 4-5 business days\n\nOrders are processed within 24 hours of confirmation. You will receive tracking information once your order is shipped."
   },
   {
     category: "Delivery",
@@ -34,12 +35,12 @@ const faqs: FAQ[] = [
   {
     category: "Delivery",
     question: "What are your delivery charges?",
-    answer: "Delivery charges vary by location:\n\n• Karachi, Lahore, Islamabad, Rawalpindi: Fixed Rs. 200\n• Other cities: Rs. 50 per kg\n\nDelivery charges are calculated automatically at checkout based on your location and order weight."
+    answer: "Delivery charges vary by location:\n\nâ€¢ Karachi, Lahore, Islamabad, Rawalpindi: Fixed Rs. 200\nâ€¢ Other cities: Rs. 50 per kg\n\nDelivery charges are calculated automatically at checkout based on your location and order weight."
   },
   {
     category: "Store Information",
     question: "What are your store timings?",
-    answer: "Our stores are open:\n\n• Monday to Saturday: 9:00 AM - 6:00 PM\n• Sunday: Closed\n\nOur online store is available 24/7. You can place orders anytime, and we'll process them during business hours. For urgent queries, please contact us via WhatsApp during store hours."
+    answer: "Our stores are open:\n\nâ€¢ Monday to Saturday: 9:00 AM - 6:00 PM\nâ€¢ Sunday: Closed\n\nOur online store is available 24/7. You can place orders anytime, and we'll process them during business hours. For urgent queries, please contact us via WhatsApp during store hours."
   },
   {
     category: "Store Information",
@@ -59,22 +60,22 @@ const faqs: FAQ[] = [
   {
     category: "Payment",
     question: "What payment methods do you accept?",
-    answer: "We accept two payment methods:\n\n1. Cash on Delivery (COD): Pay when you receive your order\n\n2. Bank Transfer: Transfer payment to our bank account and upload the screenshot during checkout. Your order will be processed once payment is confirmed.\n\nCurrently, we do not accept credit/debit cards or online payment gateways."
+    answer: "The app currently accepts Cash on Delivery (COD). Checkout shows the current item prices, discount, delivery charge, and exact amount to pay the rider."
   },
   {
     category: "Products",
     question: "Are your products original and authentic?",
-    answer: "Yes, all our products are 100% original and sourced directly from authorized distributors and manufacturers. We are one of Pakistan's leading suppliers of cleaning chemicals and equipment, serving both retail and corporate clients. Every product comes with a quality guarantee."
+    answer: brand.code === "albizco" ? "We source and stock practical gift, promotional and corporate products with clear live availability. Contact our team when you need personalization, printing or help selecting items for a campaign." : "Yes, all our products are 100% original and sourced directly from authorized distributors and manufacturers. We are one of Pakistan's leading suppliers of cleaning chemicals and equipment, serving both retail and corporate clients. Every product comes with a quality guarantee."
   },
   {
     category: "Products",
     question: "Do you offer bulk discounts for corporate orders?",
-    answer: "Yes! We offer special discounts for bulk orders and corporate clients. For corporate inquiries, please contact:\n\nQuaid: +92 335 3444053\nEmail: quaid@alclean.pk\n\nOur corporate sales team will provide you with a customized quote based on your requirements."
+    answer: `Yes. We handle bulk and corporate requirements. Contact us at ${brand.supportPhoneDisplay} or ${brand.corporateEmail}, or use the business quotation form in the app for customized pricing.`
   },
   {
     category: "Account",
     question: "Why do I need to create an account?",
-    answer: "Creating an account allows you to:\n\n• Track your orders in real-time\n• View order history\n• Save delivery addresses\n• Receive personalized notifications about offers and discounts\n• Faster checkout process\n• Easy access to customer support\n\nYour account is synced with Shopify for seamless order management."
+    answer: "Creating an account allows you to:\n\nâ€¢ Track your orders in real-time\nâ€¢ View order history\nâ€¢ Save delivery addresses\nâ€¢ Receive personalized notifications about offers and discounts\nâ€¢ Faster checkout process\nâ€¢ Easy access to customer support\n\nSign in with the 6-digit WhatsApp code sent to your mobile; there is no password to remember."
   }
 ];
 
@@ -113,8 +114,8 @@ export function HelpSupport() {
             onClick={() => setSelectedCategory("All")}
             className={`px-4 py-2 rounded-full whitespace-nowrap transition-colors ${
               selectedCategory === "All"
-                ? "bg-[#6DB33F] text-white"
-                : "bg-white text-gray-700 border border-gray-200 hover:border-[#6DB33F]"
+                ? "bg-[var(--brand-primary)] text-white"
+                : "bg-white text-gray-700 border border-gray-200 hover:border-[var(--brand-primary)]"
             }`}
           >
             All
@@ -125,8 +126,8 @@ export function HelpSupport() {
               onClick={() => setSelectedCategory(category)}
               className={`px-4 py-2 rounded-full whitespace-nowrap transition-colors ${
                 selectedCategory === category
-                  ? "bg-[#6DB33F] text-white"
-                  : "bg-white text-gray-700 border border-gray-200 hover:border-[#6DB33F]"
+                  ? "bg-[var(--brand-primary)] text-white"
+                  : "bg-white text-gray-700 border border-gray-200 hover:border-[var(--brand-primary)]"
               }`}
             >
               {category}
@@ -146,7 +147,7 @@ export function HelpSupport() {
                 className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 transition-colors"
               >
                 <div className="flex-1 pr-4">
-                  <div className="text-xs text-[#6DB33F] mb-1">{faq.category}</div>
+                  <div className="text-xs text-[var(--brand-primary)] mb-1">{faq.category}</div>
                   <div className="text-gray-900">{faq.question}</div>
                 </div>
                 {openIndex === index ? (
@@ -168,7 +169,7 @@ export function HelpSupport() {
         </div>
 
         {/* Contact Section */}
-        <div className="bg-gradient-to-br from-[#6DB33F] to-[#5da035] rounded-2xl p-6 text-white">
+        <div className="bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-primary-dark)] rounded-2xl p-6 text-white">
           <h2 className="text-xl mb-2">Still need help?</h2>
           <p className="text-white/90 mb-4">
             Can't find what you're looking for? Our support team is here to help!
@@ -176,7 +177,7 @@ export function HelpSupport() {
           
           <div className="space-y-3">
             <a
-              href="https://wa.me/923343353327"
+              href={`https://wa.me/${brand.whatsapp}`}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-3 bg-white/20 hover:bg-white/30 rounded-lg p-3 transition-colors"
@@ -184,12 +185,12 @@ export function HelpSupport() {
               <MessageCircle size={20} />
               <div className="flex-1">
                 <div className="text-sm">WhatsApp Support</div>
-                <div className="text-xs text-white/80">+92 334 3353327</div>
+                <div className="text-xs text-white/80">{brand.supportPhoneDisplay}</div>
               </div>
             </a>
 
             <a
-              href="tel:+923343353327"
+              href={`tel:${brand.supportPhone}`}
               className="flex items-center gap-3 bg-white/20 hover:bg-white/30 rounded-lg p-3 transition-colors"
             >
               <Phone size={20} />
@@ -202,7 +203,7 @@ export function HelpSupport() {
             <Link to="/contact">
               <Button
                 variant="outline"
-                className="w-full bg-transparent border-white text-white hover:bg-white hover:text-[#6DB33F]"
+                className="w-full bg-transparent border-white text-white hover:bg-white hover:text-[var(--brand-primary)]"
               >
                 Visit Contact Page
               </Button>

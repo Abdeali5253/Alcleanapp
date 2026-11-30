@@ -1,4 +1,4 @@
-import { ShoppingCart, Package, Search, Heart } from "lucide-react";
+﻿import { ShoppingCart, Package, Search, Heart } from "lucide-react";
 import { Button } from "./ui/button";
 import { Link } from "react-router-dom";
 
@@ -17,7 +17,7 @@ export function EmptyState({ type, message, actionLabel, actionHref }: EmptyStat
       description: message || "Looks like you haven't added any items to your cart yet.",
       action: actionLabel || "Start Shopping",
       href: actionHref || "/products",
-      iconColor: "text-[#6DB33F]",
+      iconColor: "text-[var(--brand-primary)]",
     },
     products: {
       icon: Package,
@@ -62,7 +62,7 @@ export function EmptyState({ type, message, actionLabel, actionHref }: EmptyStat
       </p>
       
       <Link to={href}>
-        <Button className="bg-gradient-to-r from-[#6DB33F] to-[#5da035] hover:from-[#5da035] hover:to-[#4d8f2e] text-white font-semibold px-8 py-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200">
+        <Button className="bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)] hover:from-[var(--brand-primary-dark)] hover:to-[var(--brand-primary-deep)] text-white font-semibold px-8 py-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200">
           {action}
         </Button>
       </Link>

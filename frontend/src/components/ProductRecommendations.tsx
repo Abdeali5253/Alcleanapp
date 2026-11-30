@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Heart, ShoppingCart, Sparkles, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Product } from '../types/shopify';
+import { Product } from '../types/storefront';
 import { cartService } from '../lib/cart';
 import { wishlistService } from '../lib/wishlist';
 import { ProductCard } from './ProductCard';
@@ -98,7 +98,7 @@ export function ProductRecommendations({
             : displayedProducts.map((product) => (
                 <article
                   key={product.id}
-                  className='group flex min-w-0 flex-col overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#6DB33F]/30 hover:shadow-md'
+                  className='group flex min-w-0 flex-col overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-[var(--brand-primary)]/30 hover:shadow-md'
                 >
                   <div className='relative aspect-[4/3] overflow-hidden bg-gray-50'>
                     <button
@@ -141,18 +141,18 @@ export function ProductRecommendations({
                       onClick={() =>
                         navigate('/product/' + encodeURIComponent(product.id))
                       }
-                      className='line-clamp-2 min-h-9 text-left text-xs font-semibold leading-snug text-gray-900 hover:text-[#6DB33F] sm:text-sm'
+                      className='line-clamp-2 min-h-9 text-left text-xs font-semibold leading-snug text-gray-900 hover:text-[var(--brand-primary)] sm:text-sm'
                     >
                       {product.title}
                     </button>
                     <div className='mt-2 flex items-center justify-between gap-2'>
-                      <span className='truncate text-sm font-bold text-[#5da035] sm:text-base'>
+                      <span className='truncate text-sm font-bold text-[var(--brand-primary-dark)] sm:text-base'>
                         Rs.{product.price.toLocaleString()}
                       </span>
                       <button
                         type='button'
                         onClick={() => handleAddToCart(product, 1)}
-                        className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#6DB33F] text-white shadow-sm transition-colors hover:bg-[#5da035]'
+                        className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-primary)] text-white shadow-sm transition-colors hover:bg-[var(--brand-primary-dark)]'
                         aria-label={'Add ' + product.title + ' to cart'}
                       >
                         <ShoppingCart size={15} />
@@ -168,8 +168,8 @@ export function ProductRecommendations({
 
   return (
     <section className='mt-10' aria-labelledby='product-recommendations-heading'>
-      <div className='mb-5 flex items-center gap-3 rounded-2xl border border-[#6DB33F]/15 bg-gradient-to-r from-[#f4faef] to-white p-4'>
-        <div className='rounded-full bg-[#6DB33F]/10 p-2 text-[#6DB33F]'>
+      <div className='mb-5 flex items-center gap-3 rounded-2xl border border-[var(--brand-primary)]/15 bg-gradient-to-r from-[var(--brand-soft)] to-white p-4'>
+        <div className='rounded-full bg-[var(--brand-primary)]/10 p-2 text-[var(--brand-primary)]'>
           <Sparkles size={22} aria-hidden='true' />
         </div>
         <div>

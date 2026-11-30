@@ -7,7 +7,8 @@ Notification administration (run on the backend server only)
 
   npm run notifications:devices
   npm run notifications:send -- --title "Title" --body "Message"
-  npm run notifications:send -- --title "Title" --body "Message" --user-id "gid://shopify/Customer/..."
+  npm run notifications:send -- --title "Title" --body "Message" --mobile "03001234567"
+  npm run notifications:send -- --site albizco --title "Title" --body "Message"
 `;
 
 function readOption(name: string): string | undefined {
@@ -42,10 +43,14 @@ async function main() {
   if (command === "send") {
     const title = validateText(readOption("--title"), "--title", 100);
     const body = validateText(readOption("--body"), "--body", 500);
-    const userId = readOption("--user-id")?.trim();
+    const site = readOption("--site")?.trim() || "alclean";
+    if (site !== "alclean" && site !== "albizco") throw new Error("--site must be alclean or albizco");
+    const mobile = readOption("--mobile")?.trim();
+    const userId = mobile ? notifications.notificationUserIdForMobile(mobile, site) : undefined;
+    if (mobile && !userId) throw new Error("--mobile must be a valid Pakistani mobile and notification identity must be configured");
     const result = userId
       ? await notifications.sendNotificationToUser({ userId, title, body })
-      : await notifications.sendNotificationToAll({ title, body });
+      : await notifications.sendNotificationToAll({ title, body, site });
     console.log(JSON.stringify(result, null, 2));
     if (result.failure > 0) process.exitCode = 1;
     return;

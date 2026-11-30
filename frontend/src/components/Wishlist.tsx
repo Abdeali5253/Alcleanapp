@@ -1,14 +1,14 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { Heart, ShoppingCart, Trash2 } from "lucide-react";
 import { UnifiedHeader } from "./UnifiedHeader";
 import { ProductCard } from "./ProductCard";
 import { Button } from "./ui/button";
 import { toast } from "sonner";
-import { Product } from "../types/shopify";
+import { Product } from "../types/storefront";
 import { wishlistService } from "../lib/wishlist";
 import { cartService } from "../lib/cart";
 import { authService } from "../lib/auth";
-import { getAllProducts } from "../lib/shopify";
+import { getAllProducts } from "../lib/storefront";
 import { Link, useNavigate } from "react-router-dom";
 
 export function Wishlist() {
@@ -118,7 +118,7 @@ export function Wishlist() {
               Start adding products you love to your wishlist by clicking the heart icon on products
             </p>
             <Link to="/products">
-              <Button className="bg-gradient-to-r from-[#6DB33F] to-[#5da035]">
+              <Button className="bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)]">
                 <ShoppingCart size={18} className="mr-2" />
                 Browse Products
               </Button>

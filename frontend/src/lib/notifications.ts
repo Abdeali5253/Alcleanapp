@@ -5,6 +5,7 @@ import {
 } from "./native-notifications";
 import { BACKEND_URL } from "./base-url";
 import { authService } from "./auth";
+import { brand, brandStorageKey } from "../config/brand";
 
 // Firebase modules will be lazy loaded
 let initializeFirebase: any = null;
@@ -58,12 +59,12 @@ export interface NotificationSettings {
   deliveryAlerts: boolean;
 }
 
-const NOTIFICATIONS_STORAGE_KEY = "alclean_notifications";
-const FCM_TOKEN_STORAGE_KEY = "alclean_fcm_token";
-const NOTIFICATION_SETTINGS_KEY = "alclean_notification_settings";
-const NOTIFICATION_READ_SIGNATURES_KEY = "alclean_notification_read_signatures";
+const NOTIFICATIONS_STORAGE_KEY = brandStorageKey("notifications");
+const FCM_TOKEN_STORAGE_KEY = brandStorageKey("fcm_token");
+const NOTIFICATION_SETTINGS_KEY = brandStorageKey("notification_settings");
+const NOTIFICATION_READ_SIGNATURES_KEY = brandStorageKey("notification_read_signatures");
 const NOTIFICATION_HIDDEN_SIGNATURES_KEY =
-  "alclean_notification_hidden_signatures";
+  brandStorageKey("notification_hidden_signatures");
 
 // Helper functions
 const isNativePlatform = () => Capacitor.isNativePlatform();
@@ -225,7 +226,7 @@ class NotificationService {
       }
       if (user) void this.fetchNotificationHistory();
     });
-    window.addEventListener("alclean-before-logout", ((event: CustomEvent) => {
+    window.addEventListener(`${brand.code}-before-logout`, ((event: CustomEvent) => {
       const task = this.unregisterCurrentDevice(event.detail?.accessToken);
       event.detail?.tasks?.push(task);
     }) as EventListener);
@@ -366,6 +367,8 @@ class NotificationService {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            "X-App-Platform": Capacitor.getPlatform(),
+            "X-Storefront-Site": brand.code,
             ...(user?.accessToken
               ? { Authorization: `Bearer ${user.accessToken}` }
               : {}),
@@ -374,7 +377,6 @@ class NotificationService {
             token,
             platform: Capacitor.getPlatform(),
             timestamp: new Date().toISOString(),
-            userId: user?.id,
           }),
         },
       );
@@ -822,7 +824,11 @@ class NotificationService {
       const accessToken = authService.getAccessToken();
       if (!accessToken) return;
       const response = await fetch(`${BACKEND_URL}/api/notifications/history`, {
-        headers: { Authorization: `Bearer ${accessToken}` },
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "X-App-Platform": Capacitor.getPlatform(),
+          "X-Storefront-Site": brand.code,
+        },
       });
       if (response.ok) {
         const data = await response.json();
@@ -885,6 +891,8 @@ class NotificationService {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
+          "X-App-Platform": Capacitor.getPlatform(),
+          "X-Storefront-Site": brand.code,
           ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
         },
         body: JSON.stringify({ token }),
@@ -944,7 +952,7 @@ class NotificationService {
     });
 
     // Dispatch custom event for components listening on window
-    window.dispatchEvent(new CustomEvent("alclean-notification"));
+    window.dispatchEvent(new CustomEvent(`${brand.code}-notification`));
   }
 
   private generateId(): string {

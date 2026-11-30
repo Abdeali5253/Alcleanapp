@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { X, Search } from "lucide-react";
-import { Product } from "../types/shopify";
-import { getAllProducts } from "../lib/shopify";
+import { Product } from "../types/storefront";
+import { getAllProducts } from "../lib/storefront";
 import { Link } from "react-router-dom";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { sortProductsInStockFirst } from "../lib/product-order";
@@ -77,7 +77,7 @@ export function SearchDrawer({ isOpen, onClose }: SearchDrawerProps) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search products..."
-                  className="w-full pl-4 pr-12 py-3 border-2 border-gray-200 rounded-xl focus:border-[#6DB33F] focus:outline-none transition-colors"
+                  className="w-full pl-4 pr-12 py-3 border-2 border-gray-200 rounded-xl focus:border-[var(--brand-primary)] focus:outline-none transition-colors"
                   autoFocus
                 />
                 <button
@@ -87,7 +87,7 @@ export function SearchDrawer({ isOpen, onClose }: SearchDrawerProps) {
                       onClose();
                     }
                   }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 bg-[#6DB33F] text-white px-6 py-2 rounded-lg hover:bg-[#5da035] transition-colors"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 bg-[var(--brand-primary)] text-white px-6 py-2 rounded-lg hover:bg-[var(--brand-primary-dark)] transition-colors"
                 >
                   Search
                 </button>
@@ -148,7 +148,7 @@ export function SearchDrawer({ isOpen, onClose }: SearchDrawerProps) {
                         </p>
                       )}
                       <div className="flex items-center gap-2">
-                        <span className="text-[#6DB33F] font-bold">
+                        <span className="text-[var(--brand-primary)] font-bold">
                           Rs.{product.price.toLocaleString()}
                         </span>
                         {product.onSale && product.originalPrice && (

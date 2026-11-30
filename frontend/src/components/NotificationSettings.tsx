@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import {
   Bell,
   BellOff,
@@ -191,7 +191,7 @@ export function NotificationSettings() {
             <div
               className={`flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center ${
                 settings.enabled
-                  ? "bg-gradient-to-br from-[#6DB33F] to-[#5da035]"
+                  ? "bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-primary-dark)]"
                   : "bg-gray-200"
               }`}
             >
@@ -229,7 +229,7 @@ export function NotificationSettings() {
                 className={`w-full ${
                   settings.enabled
                     ? "bg-gray-200 hover:bg-gray-300 text-gray-700"
-                    : "bg-gradient-to-r from-[#6DB33F] to-[#5da035] hover:from-[#5da035] hover:to-[#4d8f2e] text-white"
+                    : "bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)] hover:from-[var(--brand-primary-dark)] hover:to-[var(--brand-primary-deep)] text-white"
                 }`}
               >
                 {isEnabling
@@ -267,7 +267,7 @@ export function NotificationSettings() {
                     <button
                       onClick={() => handleToggleSetting(option.key)}
                       className={`relative w-12 h-6 rounded-full transition-colors ${
-                        isEnabled ? "bg-[#6DB33F]" : "bg-gray-300"
+                        isEnabled ? "bg-[var(--brand-primary)]" : "bg-gray-300"
                       }`}
                     >
                       <div

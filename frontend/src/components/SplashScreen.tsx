@@ -24,7 +24,7 @@ export function SplashScreen({ onFinish }: SplashScreenProps) {
         <motion.div
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 bg-[#6DB33F] flex flex-col items-center justify-center z-50"
+          className="fixed inset-0 bg-[var(--brand-primary)] flex flex-col items-center justify-center z-50"
         >
           <motion.div
             initial={{ scale: 0.5, opacity: 0 }}

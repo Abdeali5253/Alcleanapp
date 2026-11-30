@@ -5,10 +5,26 @@ TODO.md
 google-services.json
 node_modules/
 dist/
+dist-albizco/
 .idea/
+.vscode/
+.github/
 .emergent/
 .DS_Store
 IOS_APP_STORE_TESTFLIGHT_RELEASE.md
 IOS_NOTIFICATION_TESTING.md
 APP_STORE_REVIEW_FIX.md
 STORE_RELEASE_GUIDE_PRIVATE.md
+SECURITY_RELEASE_CHECKLIST.md
+# Personal documentation and owner-only notes
+*.private.md
+*_PRIVATE.md
+PRIVATE_*.md
+private-docs/
+API_V1.md
+env.example
+.chrome-albizco-preview
+.chrome-albizco-preview-2
+.edge-albizco-preview-*
+.edge-albizco-*
+.agents

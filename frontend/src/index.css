@@ -4,6 +4,16 @@
 
 @layer base {
   :root {
+    --brand-primary: #6DB33F;
+    --brand-primary-dark: #5DA035;
+    --brand-primary-deep: #4D8F2E;
+    --brand-primary-rgb: 109 179 63;
+    --brand-navy: #1F2937;
+    --brand-foreground: #111827;
+    --brand-muted: #6B7280;
+    --brand-soft: #F4FAEF;
+    --brand-display-font: Inter, system-ui, sans-serif;
+    --brand-text-font: Inter, system-ui, sans-serif;
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
     --card: 0 0% 100%;
@@ -57,7 +67,9 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--brand-text-font);
   }
+  h1, h2, h3 { font-family: var(--brand-display-font); }
 }
 
 /* Custom scrollbar */

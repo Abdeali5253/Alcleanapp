@@ -1,11 +1,12 @@
-import { X, ShoppingCart } from "lucide-react";
+﻿import { X, ShoppingCart } from "lucide-react";
 import { Button } from "./ui/button";
 import { Label } from "./ui/label";
-import { Product } from "../types/shopify";
+import { Product } from "../types/storefront";
 import { ProductBadge } from "./ProductBadge";
 import { PriceDisplay } from "./PriceDisplay";
 import { QuantitySelector } from "./QuantitySelector";
 import { ProductDescription } from "./ProductDescription";
+import { useNavigate } from "react-router-dom";
 
 interface QuickViewModalProps {
   product: Product | null;
@@ -22,7 +23,9 @@ export function QuickViewModal({
   onQuantityChange,
   onAddToCart,
 }: QuickViewModalProps) {
+  const navigate = useNavigate();
   if (!product) return null;
+  const needsOptions = product.variants.length > 1 || product.options.length > 0;
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
@@ -110,7 +113,7 @@ export function QuickViewModal({
               {/* Price */}
               <div className="pt-4 border-t border-gray-100 mb-8">
                 <PriceDisplay 
-                  price={product.price} 
+                  price={product.priceFrom}
                   originalPrice={product.originalPrice ?? undefined}
                   size="xl"
                 />
@@ -128,14 +131,15 @@ export function QuickViewModal({
                     />
                   </div>
                   <Button
-                    className="w-full bg-gradient-to-r from-[#6DB33F] to-[#5da035] hover:from-[#5da035] hover:to-[#4d8f2e] text-white font-bold py-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 text-base"
+                    className="w-full bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)] hover:from-[var(--brand-primary-dark)] hover:to-[var(--brand-primary-deep)] text-white font-bold py-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 text-base"
                     onClick={() => {
-                      onAddToCart(product, quantity);
+                      if (needsOptions) navigate(`/product/${encodeURIComponent(product.handle)}`);
+                      else onAddToCart(product, quantity);
                       onClose();
                     }}
                   >
                     <ShoppingCart size={20} className="mr-2" />
-                    Add to Cart
+                    {needsOptions ? "Choose Options" : "Add to Cart"}
                   </Button>
                 </div>
               )}

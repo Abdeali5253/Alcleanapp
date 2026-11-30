@@ -1,6 +1,6 @@
-import { ShoppingCart, Heart, ZoomIn } from "lucide-react";
+﻿import { ShoppingCart, Heart, ZoomIn } from "lucide-react";
 import { Button } from "./ui/button";
-import { Product } from "../types/shopify";
+import { Product } from "../types/storefront";
 import { ProductBadge } from "./ProductBadge";
 import { PriceDisplay } from "./PriceDisplay";
 import { useNavigate } from "react-router-dom";
@@ -23,6 +23,8 @@ export function ProductCard({
   iconOnlyCart = false,
 }: ProductCardProps) {
   const navigate = useNavigate();
+  const needsOptions = product.variants.length > 1 || product.options.length > 0;
+  const hasKnownQuantity = product.variants.some((variant) => variant.availableQty != null);
   const discount = product.originalPrice
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0;
@@ -34,7 +36,7 @@ export function ProductCard({
   };
 
   return (
-    <div className="w-full min-w-0 h-full bg-white rounded-2xl overflow-hidden border border-gray-100 hover:shadow-xl hover:border-[#6DB33F]/20 transition-all duration-300 relative group flex flex-col">
+    <div className="w-full min-w-0 h-full bg-white rounded-2xl overflow-hidden border border-gray-100 hover:shadow-xl hover:border-[var(--brand-primary)]/20 transition-all duration-300 relative group flex flex-col">
       {/* Wishlist Button */}
       <button
         onClick={(e) => {
@@ -89,17 +91,17 @@ export function ProductCard({
 
       {/* Product Info */}
       <div className="p-3 sm:p-4 flex flex-1 flex-col" onClick={handleCardClick}>
-        <h3 className="text-gray-900 font-semibold text-sm sm:text-base mb-2 line-clamp-2 min-h-[2.5rem] sm:min-h-[3rem] leading-snug cursor-pointer hover:text-[#6DB33F] transition-colors">
+        <h3 className="text-gray-900 font-semibold text-sm sm:text-base mb-2 line-clamp-2 min-h-[2.5rem] sm:min-h-[3rem] leading-snug cursor-pointer hover:text-[var(--brand-primary)] transition-colors">
           {product.title}
         </h3>
 
         <p className="text-[11px] sm:text-xs text-gray-500 mb-3 font-medium">
-          {product.inStock ? `${product.quantityAvailable} in stock` : 'Out of stock'}
+          {product.inStock ? (hasKnownQuantity ? `${product.quantityAvailable} in stock` : (needsOptions ? "Options available" : "In stock")) : 'Out of stock'}
         </p>
 
         {/* Price */}
         <PriceDisplay
-          price={product.price}
+          price={product.priceFrom}
           // originalPrice={product.originalPrice} 
           className="mb-3 sm:mb-4"
         />
@@ -110,17 +112,18 @@ export function ProductCard({
             size="sm"
             aria-label="Add to cart"
             title={iconOnlyCart ? "Add to cart" : undefined}
-            className="w-full mt-auto bg-gradient-to-r from-[#6DB33F] to-[#5da035] hover:from-[#5da035] hover:to-[#4d8f2e] text-white font-semibold h-9 sm:h-10 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 text-[11px] sm:text-sm px-2 sm:px-4"
+            className="w-full mt-auto bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)] hover:from-[var(--brand-primary-dark)] hover:to-[var(--brand-primary-deep)] text-white font-semibold h-9 sm:h-10 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 text-[11px] sm:text-sm px-2 sm:px-4"
             onClick={(e) => {
               e.stopPropagation();
-              onAddToCart(product, 1);
+              if (needsOptions) navigate(`/product/${encodeURIComponent(product.handle)}`);
+              else onAddToCart(product, 1);
             }}
           >
             <ShoppingCart
               size={iconOnlyCart ? 18 : 14}
               className={iconOnlyCart ? "shrink-0" : "mr-1.5 sm:mr-2 shrink-0"}
             />
-            {!iconOnlyCart && "Add to Cart"}
+            {!iconOnlyCart && (needsOptions ? "Choose Options" : "Add to Cart")}
           </Button>
         ) : (
           <Button

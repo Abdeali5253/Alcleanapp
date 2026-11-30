@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import { Button } from "./ui/button";
 import { useNavigate, Link } from "react-router-dom";
@@ -6,8 +6,8 @@ import { UnifiedHeader } from "./UnifiedHeader";
 import { authService } from "../lib/auth";
 import { toast } from "sonner";
 import { cartService, CartItem } from "../lib/cart";
-import { getAllProducts, getBestSellers } from "../lib/shopify";
-import { Product } from "../types/shopify";
+import { getAllProducts, getBestSellers } from "../lib/storefront";
+import { Product } from "../types/storefront";
 import { ProductRecommendations } from "./ProductRecommendations";
 
 export function Cart() {
@@ -28,7 +28,7 @@ export function Cart() {
   }, []);
 
   const cartProductKey = cartItems
-    .map((item) => item.product.id)
+    .map((item) => item.variant.code)
     .sort()
     .join("|");
 
@@ -45,7 +45,7 @@ export function Cart() {
       setBestSellersLoading(true);
 
       const excludedIds = new Set(
-        cartItems.map((item) => item.product.id),
+        cartItems.map((item) => item.product.handle),
       );
       const cartCategories = new Set(
         cartItems.map((item) => item.product.category).filter(Boolean),
@@ -104,20 +104,20 @@ export function Cart() {
     };
   }, [cartProductKey]);
 
-  const updateQuantity = (productId: string, newQuantity: number) => {
+  const updateQuantity = (code: string, newQuantity: number) => {
     if (newQuantity < 1) return;
     // Find the product to check stock
-    const item = cartItems.find((item) => item.product.id === productId);
-    if (item && newQuantity > item.product.quantityAvailable) {
+    const item = cartItems.find((item) => item.variant.code === code);
+    if (item?.variant.availableQty != null && newQuantity > item.variant.availableQty) {
       toast.error("Cannot add more than available stock", { duration: 2000 });
       return;
     }
-    cartService.updateQuantity(productId, newQuantity);
+    cartService.updateQuantity(code, newQuantity);
     toast.success("Quantity updated", { duration: 1500 });
   };
 
-  const removeItem = (productId: string) => {
-    cartService.removeFromCart(productId);
+  const removeItem = (code: string) => {
+    cartService.removeFromCart(code);
     toast.success("Item removed from cart", {
       duration: 1500,
     });
@@ -125,7 +125,7 @@ export function Cart() {
 
   const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cartItems.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
+    (sum, item) => sum + item.variant.price * item.quantity,
     0
   );
 
@@ -153,7 +153,7 @@ export function Cart() {
             </p>
             <Button
               onClick={() => navigate("/products")}
-              className="bg-[#6DB33F] hover:bg-[#5da035]"
+              className="bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]"
             >
               Continue Shopping
             </Button>
@@ -164,12 +164,12 @@ export function Cart() {
             <div className="md:col-span-2 space-y-4">
               {cartItems.map((item) => (
                 <div
-                  key={item.product.id}
+                  key={item.variant.code}
                   className="bg-white rounded-xl p-4 border border-gray-200 hover:shadow-md transition-shadow"
                 >
                   <div className="flex gap-4">
                     <img
-                      src={item.product.image || ""}
+                      src={item.variant.photo || item.product.image || ""}
                       alt={item.product.title}
                       className="w-24 h-24 object-cover rounded-lg bg-gray-100"
                     />
@@ -177,8 +177,9 @@ export function Cart() {
                       <h3 className="text-gray-900 mb-1 font-semibold">
                         {item.product.title}
                       </h3>
-                      <p className="text-[#6DB33F] font-bold mb-1">
-                        Rs.{item.product.price.toLocaleString()}
+                      <p className="text-xs text-gray-500 mb-1">{item.variant.title}</p>
+                      <p className="text-[var(--brand-primary)] font-bold mb-1">
+                        Rs.{item.variant.price.toLocaleString()}
                       </p>
                       {item.product.weight && (
                         <p className="text-xs text-gray-500 mb-3">
@@ -191,7 +192,7 @@ export function Cart() {
                             size="sm"
                             variant="outline"
                             onClick={() =>
-                              updateQuantity(item.product.id, item.quantity - 1)
+                              updateQuantity(item.variant.code, item.quantity - 1)
                             }
                             className="h-8 w-8 p-0 border-gray-300"
                           >
@@ -204,7 +205,7 @@ export function Cart() {
                             size="sm"
                             variant="outline"
                             onClick={() =>
-                              updateQuantity(item.product.id, item.quantity + 1)
+                              updateQuantity(item.variant.code, item.quantity + 1)
                             }
                             className="h-8 w-8 p-0 border-gray-300"
                           >
@@ -214,7 +215,7 @@ export function Cart() {
                         <Button
                           size="sm"
                           variant="ghost"
-                          onClick={() => removeItem(item.product.id)}
+                          onClick={() => removeItem(item.variant.code)}
                           className="text-red-500 hover:text-red-700 hover:bg-red-50"
                         >
                           <Trash2 size={18} />
@@ -252,7 +253,7 @@ export function Cart() {
                 </div>
 
                 <Button
-                  className="w-full bg-[#6DB33F] hover:bg-[#5da035] h-12"
+                  className="w-full bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)] h-12"
                   onClick={handleCheckout}
                 >
                   Proceed to Checkout

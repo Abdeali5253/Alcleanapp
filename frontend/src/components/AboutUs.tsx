@@ -1,9 +1,14 @@
-import { Link, useNavigate } from "react-router-dom";
+﻿import { Link, useNavigate } from "react-router-dom";
 import { ChevronLeft, Target, Eye, Award, Users } from "lucide-react";
 import { UnifiedHeader } from "./UnifiedHeader";
+import { brand, isAlbizco } from "../config/brand";
 
 export function AboutUs() {
   const navigate = useNavigate();
+
+  if (isAlbizco) {
+    return <div className="min-h-screen bg-gray-50 pb-20"><UnifiedHeader/><main className="mx-auto max-w-4xl px-4 py-6"><div className="mb-6 flex items-center gap-3"><button type="button" aria-label="Go back" onClick={() => window.history.length > 1 ? navigate(-1) : navigate("/account")} className="flex h-10 w-10 items-center justify-center rounded-lg border bg-white text-gray-700"><ChevronLeft size={24}/></button><div><h1 className="text-2xl text-gray-900">About {brand.name}</h1><p className="text-gray-600">Corporate gifts, promotional products and personalized ideas</p></div></div><section className="mb-6 rounded-2xl bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)] p-6 text-white"><h2 className="mb-3 text-xl">Who we are</h2><p className="text-white/90">Albizco helps companies and individuals source memorable gifts, promotional items and custom-branded products. From ready stock to large corporate requirements, our team supports selection, printing, packaging and nationwide delivery.</p></section><div className="mb-6 grid grid-cols-2 gap-4"><article className="rounded-2xl border bg-white p-4 text-center"><div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--brand-primary)]/10"><Target className="text-[var(--brand-primary)]"/></div><h3>Best value</h3><p className="mt-2 text-sm text-gray-600">Competitive options for one gift or a complete campaign</p></article><article className="rounded-2xl border bg-white p-4 text-center"><div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#DCEBFF]"><Eye className="text-[#3B3FB8]"/></div><h3>Creative support</h3><p className="mt-2 text-sm text-gray-600">Ideas, personalization and printing for every occasion</p></article><article className="rounded-2xl border bg-white p-4 text-center"><div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF1C7]"><Award className="text-[#8A6810]"/></div><h3>Quality first</h3><p className="mt-2 text-sm text-gray-600">Products selected for presentation, utility and durability</p></article><article className="rounded-2xl border bg-white p-4 text-center"><div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#ECE4FF]"><Users className="text-[#3B3FB8]"/></div><h3>Business ready</h3><p className="mt-2 text-sm text-gray-600">Bulk quotations, branded kits and delivery across Pakistan</p></article></div><section className="mb-6 rounded-2xl border bg-white p-6"><h2 className="mb-4 text-xl">What we offer</h2><ul className="space-y-3 text-gray-700"><li>Corporate gifts, premiums, souvenirs and promotional giveaways</li><li>Personalized mugs, bottles, key chains, leather goods and desk items</li><li>Trophies, awards, welcome kits and event requirements</li><li>Screen, pad, sublimation and digital printing coordination</li></ul></section><div className="rounded-2xl bg-[var(--brand-soft)] p-6 text-center"><h2 className="text-xl">Planning a company order?</h2><p className="mb-4 mt-2 text-gray-600">Share quantities and branding requirements with our business team.</p><Link to="/quotation" className="inline-flex rounded-xl bg-[var(--brand-primary)] px-6 py-3 font-semibold text-white">Request quotation</Link></div></main></div>;
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
@@ -32,7 +37,7 @@ export function AboutUs() {
         </div>
 
         {/* Hero Section */}
-        <div className="bg-gradient-to-r from-[#6DB33F] to-[#5da035] rounded-2xl p-6 text-white mb-6">
+        <div className="bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)] rounded-2xl p-6 text-white mb-6">
           <h2 className="text-xl mb-3">Who We Are</h2>
           <p className="text-white/90">
             AlClean is Pakistan's leading provider of
@@ -46,8 +51,8 @@ export function AboutUs() {
         {/* Values Grid */}
         <div className="grid grid-cols-2 gap-4 mb-6">
           <div className="bg-white rounded-2xl p-4 border border-gray-200 text-center">
-            <div className="w-12 h-12 bg-[#6DB33F]/10 rounded-full flex items-center justify-center mx-auto mb-3">
-              <Target size={24} className="text-[#6DB33F]" />
+            <div className="w-12 h-12 bg-[var(--brand-primary)]/10 rounded-full flex items-center justify-center mx-auto mb-3">
+              <Target size={24} className="text-[var(--brand-primary)]" />
             </div>
             <h3 className="text-gray-900 mb-2">Our Mission</h3>
             <p className="text-gray-600 text-sm">
@@ -98,7 +103,7 @@ export function AboutUs() {
           </h2>
           <div className="space-y-3">
             <div className="flex gap-3">
-              <div className="w-2 h-2 bg-[#6DB33F] rounded-full mt-2 flex-shrink-0"></div>
+              <div className="w-2 h-2 bg-[var(--brand-primary)] rounded-full mt-2 flex-shrink-0"></div>
               <p className="text-gray-700">
                 <span className="text-gray-900">
                   Wide Product Range:
@@ -107,7 +112,7 @@ export function AboutUs() {
               </p>
             </div>
             <div className="flex gap-3">
-              <div className="w-2 h-2 bg-[#6DB33F] rounded-full mt-2 flex-shrink-0"></div>
+              <div className="w-2 h-2 bg-[var(--brand-primary)] rounded-full mt-2 flex-shrink-0"></div>
               <p className="text-gray-700">
                 <span className="text-gray-900">
                   Professional Equipment:
@@ -116,7 +121,7 @@ export function AboutUs() {
               </p>
             </div>
             <div className="flex gap-3">
-              <div className="w-2 h-2 bg-[#6DB33F] rounded-full mt-2 flex-shrink-0"></div>
+              <div className="w-2 h-2 bg-[var(--brand-primary)] rounded-full mt-2 flex-shrink-0"></div>
               <p className="text-gray-700">
                 <span className="text-gray-900">
                   Expert Support:
@@ -126,7 +131,7 @@ export function AboutUs() {
               </p>
             </div>
             <div className="flex gap-3">
-              <div className="w-2 h-2 bg-[#6DB33F] rounded-full mt-2 flex-shrink-0"></div>
+              <div className="w-2 h-2 bg-[var(--brand-primary)] rounded-full mt-2 flex-shrink-0"></div>
               <p className="text-gray-700">
                 <span className="text-gray-900">
                   Nationwide Delivery:
@@ -145,7 +150,7 @@ export function AboutUs() {
           <div className="space-y-3">
             <div className="flex items-center justify-between py-2 border-b border-gray-100">
               <span className="text-gray-900">Karachi</span>
-              <span className="text-[#6DB33F]">
+              <span className="text-[var(--brand-primary)]">
                 Head Office
               </span>
             </div>
@@ -175,7 +180,7 @@ export function AboutUs() {
           <div className="flex gap-3">
             <Link
               to="/products"
-              className="flex-1 bg-[#6DB33F] hover:bg-[#5da035] text-white py-3 rounded-lg transition-colors text-center"
+              className="flex-1 bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)] text-white py-3 rounded-lg transition-colors text-center"
             >
               Shop Now
             </Link>

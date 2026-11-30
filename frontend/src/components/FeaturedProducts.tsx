@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { ChevronRight, Sparkles, Flame, Star, TrendingUp } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Product } from "../types/shopify";
-import { getAllProducts, getProductsByCollection } from "../lib/shopify";
+import { Product } from "../types/storefront";
+import { getAllProducts, getProductsByCollection } from "../lib/storefront";
 import { ProductCard } from "./ProductCard";
 import { ProductCardSkeleton } from "./ProductCardSkeleton";
 import { cartService } from "../lib/cart";
@@ -172,7 +172,7 @@ export function FeaturedProducts({
         {showViewAll && products.length > 0 && (
           <Link
             to={viewAllLink}
-            className="flex items-center gap-1 text-[#6DB33F] hover:text-[#5da035] font-semibold text-sm"
+            className="flex items-center gap-1 text-[var(--brand-primary)] hover:text-[var(--brand-primary-dark)] font-semibold text-sm"
           >
             View All
             <ChevronRight size={18} />

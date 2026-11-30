@@ -1,0 +1,18 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["REPLACE_WITH_APPLE_TEAM_ID.com.albizco.app"],
+        "components": [
+          { "/": "/account" },
+          { "/": "/tracking" },
+          { "/": "/cart" },
+          { "/": "/quote" },
+          { "/": "/quotation" },
+          { "/": "/products/*" },
+          { "/": "/collections/*" }
+        ]
+      }
+    ]
+  }
+}

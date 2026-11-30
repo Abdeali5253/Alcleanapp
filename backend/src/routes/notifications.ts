@@ -3,8 +3,15 @@ import dotenv from "dotenv";
 import { Message } from "firebase-admin/messaging";
 import fs from "fs";
 import path from "path";
-import fetch from "node-fetch";
+import crypto from "crypto";
 import { getFirebaseAdminMessaging } from "../services/firebase-admin.js";
+import {
+  erpRequest,
+  parsePlatform,
+  parseStorefrontSite,
+  type AppPlatform,
+  type StorefrontSite,
+} from "../erp-client.js";
 
 dotenv.config();
 
@@ -17,6 +24,7 @@ const FCM_V1_API_URL = `https://fcm.googleapis.com/v1/projects/${FIREBASE_PROJEC
 interface DeviceToken {
   token: string;
   platform: "web" | "android" | "ios";
+  site?: StorefrontSite;
   registeredAt: string;
   lastActive: string;
   userId?: string;
@@ -382,6 +390,7 @@ export async function sendNotificationToUser(
 export interface RegisteredDeviceSummary {
   tokenPreview: string;
   platform: DeviceToken["platform"];
+  site: StorefrontSite;
   userId?: string;
   registeredAt: string;
   lastActive: string;
@@ -395,6 +404,7 @@ export function listRegisteredDevices(): RegisteredDeviceSummary[] {
   return Array.from(deviceTokens.values()).map((device) => ({
     tokenPreview: `${device.token.slice(0, 6)}...${device.token.slice(-6)}`,
     platform: device.platform,
+    site: device.site || "alclean",
     userId: device.userId,
     registeredAt: device.registeredAt,
     lastActive: device.lastActive,
@@ -404,6 +414,7 @@ export function listRegisteredDevices(): RegisteredDeviceSummary[] {
 export interface BroadcastNotificationRequest {
   title: string;
   body: string;
+  site?: StorefrontSite;
   imageUrl?: string;
   data?: Record<string, string>;
 }
@@ -412,7 +423,10 @@ export interface BroadcastNotificationRequest {
 export async function sendNotificationToAll(
   request: BroadcastNotificationRequest,
 ): Promise<{ recipients: number; success: number; failure: number }> {
-  const tokens = Array.from(deviceTokens.keys());
+  const selectedSite = request.site || "alclean";
+  const tokens = Array.from(deviceTokens.entries())
+    .filter(([, device]) => (device.site || "alclean") === selectedSite)
+    .map(([token]) => token);
   if (tokens.length === 0) {
     return { recipients: 0, success: 0, failure: 0 };
   }
@@ -424,34 +438,34 @@ export async function sendNotificationToAll(
   return { recipients: tokens.length, ...result };
 }
 
+function normalizeMobile(value: string): string {
+  const digits = value.replace(/\D/g, "");
+  if (digits.startsWith("92")) return `+${digits}`;
+  if (digits.startsWith("0")) return `+92${digits.slice(1)}`;
+  return digits ? `+92${digits}` : "";
+}
+
+export function notificationUserIdForMobile(
+  mobile: string,
+  site: StorefrontSite = "alclean",
+): string | undefined {
+  const normalized = normalizeMobile(mobile);
+  const secret = process.env.ALCLEAN_NOTIFICATION_IDENTITY_SECRET || (process.env.NODE_ENV === "production" ? "" : "development-only-secret");
+  if (!normalized || !secret) return undefined;
+  // Preserve existing Alclean identities while isolating the same mobile on Albizco.
+  const identity = site === "alclean" ? normalized : `${site}:${normalized}`;
+  return crypto.createHmac("sha256", secret).update(identity).digest("hex");
+}
+
 async function getCustomerIdFromAccessToken(
   accessToken: string,
+  site: StorefrontSite,
+  platform: AppPlatform,
 ): Promise<string | undefined> {
-  const domain = process.env.SHOPIFY_STORE_DOMAIN || "";
-  const storefrontToken = process.env.SHOPIFY_STOREFRONT_TOKEN || "";
-  const apiVersion = process.env.SHOPIFY_API_VERSION || "2026-07";
-  if (!domain || !storefrontToken) return undefined;
-  const response = await fetch(
-    `https://${domain}/api/${apiVersion}/graphql.json`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Shopify-Storefront-Access-Token": storefrontToken,
-      },
-      body: JSON.stringify({
-        query: `
-          query notificationCustomer($customerAccessToken: String!) {
-            customer(customerAccessToken: $customerAccessToken) { id }
-          }
-        `,
-        variables: { customerAccessToken: accessToken },
-      }),
-    },
-  );
-  if (!response.ok) return undefined;
-  const payload: any = await response.json();
-  return payload.data?.customer?.id;
+  const response = await erpRequest("account", { site, platform, method: "POST", customerToken: accessToken });
+  if (response.status !== 200) return undefined;
+  const customer = (response.body as any)?.customer;
+  return notificationUserIdForMobile(customer?.mobile || customer?.mobile_local || "", site);
 }
 
 /**
@@ -471,11 +485,15 @@ router.post("/register", async (req: Request, res: Response) => {
     if (!['android', 'ios'].includes(platform)) {
       return res.status(400).json({ success: false, error: "Invalid platform" });
     }
+    const selectedSite = parseStorefrontSite(req.header("X-Storefront-Site"));
+    if (!selectedSite) return res.status(400).json({ success: false, error: "Valid storefront site required" });
 
     let verifiedUserId: string | undefined;
     const accessToken = parseBearerToken(req.headers.authorization);
     if (accessToken) {
-      verifiedUserId = await getCustomerIdFromAccessToken(accessToken);
+      const selectedPlatform = parsePlatform(req.header("X-App-Platform") || req.header("X-Alclean-Platform"));
+      if (!selectedPlatform) return res.status(400).json({ success: false, error: "Valid app platform required" });
+      verifiedUserId = await getCustomerIdFromAccessToken(accessToken, selectedSite, selectedPlatform);
       if (!verifiedUserId) {
         return res.status(401).json({
           success: false,
@@ -493,6 +511,7 @@ router.post("/register", async (req: Request, res: Response) => {
     const deviceInfo: DeviceToken = {
       token,
       platform,
+      site: selectedSite,
       registeredAt:
         existingDevice?.registeredAt || new Date().toISOString(),
       lastActive: new Date().toISOString(),
@@ -526,10 +545,15 @@ router.delete("/unregister", async (req: Request, res: Response) => {
         .status(400)
         .json({ success: false, error: "Token is required" });
     const device = deviceTokens.get(token);
+    const selectedSite = parseStorefrontSite(req.header("X-Storefront-Site"));
+    if (!selectedSite || (device && (device.site || "alclean") !== selectedSite)) {
+      return res.status(403).json({ success: false, error: "Not allowed" });
+    }
     if (device?.userId) {
       const accessToken = parseBearerToken(req.headers.authorization);
-      const verifiedUserId = accessToken
-        ? await getCustomerIdFromAccessToken(accessToken)
+      const selectedPlatform = parsePlatform(req.header("X-App-Platform") || req.header("X-Alclean-Platform"));
+      const verifiedUserId = accessToken && selectedPlatform
+        ? await getCustomerIdFromAccessToken(accessToken, selectedSite, selectedPlatform)
         : undefined;
       if (!verifiedUserId || verifiedUserId !== device.userId) {
         return res.status(403).json({ success: false, error: "Not allowed" });
@@ -554,8 +578,10 @@ router.delete("/unregister", async (req: Request, res: Response) => {
 router.get("/history", async (req: Request, res: Response) => {
   try {
     const accessToken = parseBearerToken(req.headers.authorization);
-    const userId = accessToken
-      ? await getCustomerIdFromAccessToken(accessToken)
+    const selectedPlatform = parsePlatform(req.header("X-App-Platform") || req.header("X-Alclean-Platform"));
+    const selectedSite = parseStorefrontSite(req.header("X-Storefront-Site"));
+    const userId = accessToken && selectedPlatform && selectedSite
+      ? await getCustomerIdFromAccessToken(accessToken, selectedSite, selectedPlatform)
       : undefined;
     if (!userId) {
       return res.status(401).json({ success: false, error: "Valid access token required" });

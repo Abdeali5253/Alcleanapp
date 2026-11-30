@@ -5,8 +5,9 @@
 
 import { authService } from "./auth";
 import { toast } from "sonner";
+import { brandStorageKey } from "../config/brand";
 
-const WISHLIST_STORAGE_KEY = "alclean_wishlist";
+const WISHLIST_STORAGE_KEY = brandStorageKey("wishlist");
 
 type WishlistSubscriber = (productIds: string[]) => void;
 
@@ -41,7 +42,7 @@ class WishlistService {
     }
 
     try {
-      const key = `${WISHLIST_STORAGE_KEY}_${user.email}`;
+      const key = `${WISHLIST_STORAGE_KEY}_${user.id}`;
       const stored = localStorage.getItem(key);
       this.wishlist = stored ? JSON.parse(stored) : [];
     } catch (error) {
@@ -60,7 +61,7 @@ class WishlistService {
     if (!user) return;
 
     try {
-      const key = `${WISHLIST_STORAGE_KEY}_${user.email}`;
+      const key = `${WISHLIST_STORAGE_KEY}_${user.id}`;
       localStorage.setItem(key, JSON.stringify(this.wishlist));
     } catch (error) {
       console.error("[Wishlist] Failed to save:", error);

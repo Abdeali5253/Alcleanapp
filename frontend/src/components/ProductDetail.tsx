@@ -1,12 +1,11 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, ShoppingCart, Heart, Minus, Plus } from "lucide-react";
 import { Button } from "./ui/button";
 import { UnifiedHeader } from "./UnifiedHeader";
 import { toast } from "sonner";
-import { getAllProducts } from "../lib/api";
-import { getRelatedProducts } from "../lib/shopify";
-import { Product } from "../types/shopify";
+import { getAllProducts, getProductById, getProductRecommendations } from "../lib/storefront";
+import { Product, ProductVariant } from "../types/storefront";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { cartService } from "../lib/cart";
 import { wishlistService } from "../lib/wishlist";
@@ -24,6 +23,7 @@ export function ProductDetail() {
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [relatedLoading, setRelatedLoading] = useState(false);
   const [catalogProducts, setCatalogProducts] = useState<Product[]>([]);
+  const [selectedCode, setSelectedCode] = useState("");
 
   useEffect(() => {
     const unsubscribe = wishlistService.subscribe((ids) => {
@@ -47,19 +47,20 @@ export function ProductDetail() {
         const decodedParam = decodeURIComponent(id);
         console.log("[ProductDetail] Looking for product:", decodedParam);
 
-        const response = await getAllProducts();
-        if (!response.success || !response.products) {
-          throw new Error(response.error || "Failed to fetch products");
-        }
-
-        const allProducts = response.products;
+        const embeddedQuery = decodedParam.includes("?") ? decodedParam.slice(decodedParam.indexOf("?") + 1) : "";
+        const canonicalHandle = decodedParam.split("?")[0];
+        const [productData, allProducts] = await Promise.all([
+          getProductById(canonicalHandle),
+          getAllProducts(250),
+        ]);
         setCatalogProducts(allProducts);
-        const productData = decodedParam.startsWith("gid://")
-          ? allProducts.find((p: Product) => p.id === decodedParam)
-          : allProducts.find((p: Product) => p.handle === decodedParam);
-
         console.log("[ProductDetail] Found product:", productData?.title);
         setProduct(productData || null);
+        const requestedVariant = new URLSearchParams(window.location.search).get("variant") || new URLSearchParams(embeddedQuery).get("variant");
+        const initialVariant = productData?.variants.find((variant) => variant.code === requestedVariant && variant.available)
+          || productData?.variants.find((variant) => variant.available)
+          || productData?.variants[0];
+        setSelectedCode(initialVariant?.code || "");
       } catch (error) {
         console.error("Failed to fetch product:", error);
         toast.error("Failed to load product");
@@ -86,7 +87,7 @@ export function ProductDetail() {
         let apiProducts: Product[] = [];
 
         try {
-          apiProducts = await getRelatedProducts(product.id, 4);
+          apiProducts = await getProductRecommendations(product.handle, 4);
         } catch (error) {
           console.warn(
             "Related products API unavailable; using catalog fallback:",
@@ -132,7 +133,12 @@ export function ProductDetail() {
   const handleAddToCart = () => {
     if (!product) return;
 
-    cartService.addToCart(product, quantity);
+    const selectedVariant = product.variants.find((variant) => variant.code === selectedCode);
+    if (!selectedVariant?.available) {
+      toast.error("Please select an available option");
+      return;
+    }
+    cartService.addToCart(product, quantity, selectedVariant);
     toast.success(`${quantity}x ${product.title} added to cart!`, {
       duration: 2000,
     });
@@ -154,7 +160,9 @@ export function ProductDetail() {
   };
 
   const incrementQuantity = () => {
-    if (product && quantity < product.quantityAvailable) {
+    const selectedVariant = product?.variants.find((variant) => variant.code === selectedCode);
+    const maximum = selectedVariant?.availableQty ?? 999;
+    if (product && quantity < maximum) {
       setQuantity(quantity + 1);
     }
   };
@@ -170,7 +178,7 @@ export function ProductDetail() {
       <div className="min-h-screen bg-gray-50 pb-20">
         <UnifiedHeader />
         <div className="max-w-7xl mx-auto px-4 py-12 text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#6DB33F] mx-auto" />
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--brand-primary)] mx-auto" />
           <p className="mt-4 text-gray-600">Loading product...</p>
         </div>
       </div>
@@ -187,7 +195,7 @@ export function ProductDetail() {
           </h1>
           <Button
             onClick={() => navigate("/products")}
-            className="bg-gradient-to-r from-[#6DB33F] to-[#5da035] hover:from-[#5da035] hover:to-[#4d8f2e] text-white"
+            className="bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)] hover:from-[var(--brand-primary-dark)] hover:to-[var(--brand-primary-deep)] text-white"
           >
             Browse Products
           </Button>
@@ -201,6 +209,39 @@ export function ProductDetail() {
         ((product.originalPrice - product.price) / product.originalPrice) * 100,
       )
     : 0;
+  const selectedVariant = product.variants.find((variant) => variant.code === selectedCode)
+    || product.variants.find((variant) => variant.available)
+    || product.variants[0];
+  const selectedAvailable = Boolean(selectedVariant?.available);
+  const selectedQuantity = selectedVariant?.availableQty;
+  const displayPrice = selectedVariant?.price || product.price;
+
+  const selectOption = (optionIndex: number, value: string) => {
+    const currentValues = [selectedVariant?.option1 || "", selectedVariant?.option2 || ""];
+    currentValues[optionIndex] = value;
+    const exact = product.variants.find((variant) =>
+      (optionIndex === 0 ? variant.option1 === value : variant.option2 === value) &&
+      (optionIndex === 0 && product.options.length > 1 ? variant.option2 === currentValues[1] : true) &&
+      (optionIndex === 1 ? variant.option1 === currentValues[0] : true),
+    );
+    const fallback = product.variants.find((variant) =>
+      (optionIndex === 0 ? variant.option1 === value : variant.option2 === value) && variant.available,
+    );
+    const next = exact || fallback;
+    if (next) {
+      setSelectedCode(next.code);
+      setQuantity(1);
+      if (next.photo) {
+        const imageIndex = product.images.indexOf(next.photo);
+        if (imageIndex >= 0) setSelectedImage(imageIndex);
+      }
+    }
+  };
+
+  const optionValueAvailable = (optionIndex: number, value: string): boolean =>
+    product.variants.some((variant: ProductVariant) =>
+      variant.available && (optionIndex === 0 ? variant.option1 === value : variant.option2 === value),
+    );
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white pb-40 md:pb-8">
@@ -209,7 +250,7 @@ export function ProductDetail() {
       <div className="max-w-7xl mx-auto px-4 py-4 md:py-8">
         <button
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 hover:text-[#6DB33F] hover:border-[#6DB33F]/30 mb-4 transition-colors shadow-sm"
+          className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 hover:text-[var(--brand-primary)] hover:border-[var(--brand-primary)]/30 mb-4 transition-colors shadow-sm"
         >
           <ArrowLeft size={16} />
           <span>Back</span>
@@ -217,7 +258,7 @@ export function ProductDetail() {
 
         <div className="grid md:grid-cols-2 gap-5 md:gap-10 items-start">
           <div className="space-y-4 md:max-w-[500px] lg:max-w-[460px] mx-auto w-full">
-            <div className="overflow-hidden rounded-[28px] border border-[#6DB33F]/15 bg-white shadow-[0_18px_45px_rgba(109,179,63,0.08)]">
+            <div className="overflow-hidden rounded-[28px] border border-[var(--brand-primary)]/15 bg-white shadow-[0_18px_45px_rgb(var(--brand-primary-rgb)/0.08)]">
               <div className="aspect-[4/3.15] sm:aspect-[4/3.35] md:aspect-[4/4.4] relative bg-gradient-to-br from-gray-50 via-white to-[#f5f9ef]">
                 <ImageWithFallback
                   src={product.images?.[selectedImage] || product.image}
@@ -232,7 +273,7 @@ export function ProductDetail() {
                     </span>
                   )}
                   {product.isNew && (
-                    <span className="bg-gradient-to-r from-[#6DB33F] to-[#5da035] text-white text-xs sm:text-sm font-bold px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg shadow-md">
+                    <span className="bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)] text-white text-xs sm:text-sm font-bold px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg shadow-md">
                       NEW
                     </span>
                   )}
@@ -251,12 +292,12 @@ export function ProductDetail() {
                   </div>
                 )}
               </div>
-              <div className="border-t border-[#6DB33F]/10 bg-white px-4 py-4 sm:px-5 sm:py-5 md:px-6">
+              <div className="border-t border-[var(--brand-primary)]/10 bg-white px-4 py-4 sm:px-5 sm:py-5 md:px-6">
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-3 min-w-0">
                     <div className="flex flex-wrap gap-2">
                       {product.brand && (
-                        <span className="inline-flex items-center rounded-full bg-[#6DB33F]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6DB33F]">
+                        <span className="inline-flex items-center rounded-full bg-[var(--brand-primary)]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--brand-primary)]">
                           {product.brand}
                         </span>
                       )}
@@ -287,7 +328,7 @@ export function ProductDetail() {
                         }`}
                       >
                         {product.inStock
-                          ? `${product.quantityAvailable} left in stock`
+                          ? selectedQuantity == null ? "Available" : `${selectedQuantity} left in stock`
                           : "Out of Stock"}
                       </span>
                     </div>
@@ -295,7 +336,7 @@ export function ProductDetail() {
 
                   <button
                     onClick={handleToggleWishlist}
-                    className="shrink-0 p-2.5 bg-white border-2 border-gray-200 rounded-full hover:border-[#6DB33F] hover:shadow-md transition-all"
+                    className="shrink-0 p-2.5 bg-white border-2 border-gray-200 rounded-full hover:border-[var(--brand-primary)] hover:shadow-md transition-all"
                   >
                     <Heart
                       size={20}
@@ -315,7 +356,7 @@ export function ProductDetail() {
                     </p>
                     <div className="flex items-baseline gap-2 mt-1.5">
                       <span className="text-2xl sm:text-[28px] font-bold text-gray-900">
-                        Rs.{product.price.toLocaleString()}
+                        Rs.{displayPrice.toLocaleString()}
                       </span>
                       {product.onSale && product.originalPrice && (
                         <span className="text-sm sm:text-base text-gray-400 line-through">
@@ -324,7 +365,7 @@ export function ProductDetail() {
                       )}
                     </div>
                     {product.onSale && discount > 0 ? (
-                      <p className="mt-1 text-sm font-semibold text-[#6DB33F]">
+                      <p className="mt-1 text-sm font-semibold text-[var(--brand-primary)]">
                         Save Rs.
                         {(
                           (product.originalPrice || 0) - product.price
@@ -339,11 +380,11 @@ export function ProductDetail() {
                   </div>
 
                   {product.onSale && discount > 0 && (
-                    <div className="rounded-2xl bg-[#6DB33F]/10 px-3 py-2 text-center">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#6DB33F]">
+                    <div className="rounded-2xl bg-[var(--brand-primary)]/10 px-3 py-2 text-center">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
                         Offer
                       </p>
-                      <p className="mt-1 text-lg sm:text-xl font-bold text-[#5da035]">
+                      <p className="mt-1 text-lg sm:text-xl font-bold text-[var(--brand-primary-dark)]">
                         -{discount}%
                       </p>
                     </div>
@@ -383,7 +424,7 @@ export function ProductDetail() {
                         onClick={() => setSelectedImage(index)}
                         className={`aspect-square rounded-xl overflow-hidden border-2 transition-all ${
                           selectedImage === index
-                            ? "border-[#6DB33F] shadow-md"
+                            ? "border-[var(--brand-primary)] shadow-md"
                             : "border-gray-200 hover:border-gray-300"
                         }`}
                       >
@@ -402,6 +443,32 @@ export function ProductDetail() {
           </div>
 
           <div className="space-y-3">
+            {product.options.map((option, optionIndex) => (
+              <div key={option.name} className="bg-white border border-gray-200 p-4 sm:p-5 rounded-2xl">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="font-bold text-gray-900">Select {option.name}</h3>
+                  <span className="text-xs text-gray-500">{selectedVariant?.title}</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {option.values.map((value) => {
+                    const selected = (optionIndex === 0 ? selectedVariant?.option1 : selectedVariant?.option2) === value;
+                    const available = optionValueAvailable(optionIndex, value);
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        disabled={!available}
+                        onClick={() => selectOption(optionIndex, value)}
+                        className={`rounded-xl border px-4 py-2 text-sm font-semibold transition ${selected ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/10 text-[var(--brand-primary-dark)]" : "border-gray-200 bg-white text-gray-700"} disabled:cursor-not-allowed disabled:opacity-40`}
+                      >
+                        {value}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+
             {(product.description || product.descriptionHtml) && (
               <div className="bg-gray-50 p-4 sm:p-6 rounded-2xl">
                 <h3 className="font-bold text-gray-900 mb-3">
@@ -411,7 +478,7 @@ export function ProductDetail() {
               </div>
             )}
 
-            {product.inStock && (
+            {selectedAvailable && (
               <div className="space-y-4 hidden md:block">
                 <div className="flex items-center gap-4">
                   <span className="text-gray-700 font-medium">Quantity:</span>
@@ -437,11 +504,11 @@ export function ProductDetail() {
 
                 <Button
                   onClick={handleAddToCart}
-                  className="w-full bg-gradient-to-r from-[#6DB33F] to-[#5da035] hover:from-[#5da035] hover:to-[#4d8f2e] text-white py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 text-sm"
+                  className="w-full bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)] hover:from-[var(--brand-primary-dark)] hover:to-[var(--brand-primary-deep)] text-white py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 text-sm"
                 >
                   <ShoppingCart size={18} className="mr-2" />
                   Add to Cart - Rs.
-                  {(product.price * quantity).toLocaleString()}
+                  {(displayPrice * quantity).toLocaleString()}
                 </Button>
               </div>
             )}
@@ -456,7 +523,7 @@ export function ProductDetail() {
                   </span>
                 )}
                 {product.subcategory && (
-                  <span className="bg-[#6DB33F]/10 text-[#6DB33F] px-4 py-2 rounded-lg text-sm font-medium">
+                  <span className="bg-[var(--brand-primary)]/10 text-[var(--brand-primary)] px-4 py-2 rounded-lg text-sm font-medium">
                     {product.subcategory
                       .replace(/-/g, " ")
                       .replace(/\b\w/g, (l) => l.toUpperCase())}
@@ -476,16 +543,16 @@ export function ProductDetail() {
         />
       </div>
 
-      {product.inStock && (
+      {selectedAvailable && (
         <div className="md:hidden fixed left-0 right-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 px-4">
-          <div className="mx-auto max-w-md rounded-3xl border border-[#6DB33F]/20 bg-white/95 backdrop-blur-xl shadow-[0_18px_40px_rgba(0,0,0,0.14)] p-4">
+          <div className="mx-auto max-w-md rounded-3xl border border-[var(--brand-primary)]/20 bg-white/95 backdrop-blur-xl shadow-[0_18px_40px_rgba(0,0,0,0.14)] p-4">
             <div className="flex items-center justify-between gap-3 mb-3">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-400">
                   Total
                 </p>
                 <p className="text-xl font-bold text-gray-900">
-                  Rs.{(product.price * quantity).toLocaleString()}
+                  Rs.{(displayPrice * quantity).toLocaleString()}
                 </p>
               </div>
 
@@ -511,7 +578,7 @@ export function ProductDetail() {
 
             <Button
               onClick={handleAddToCart}
-              className="w-full bg-gradient-to-r from-[#6DB33F] to-[#5da035] hover:from-[#5da035] hover:to-[#4d8f2e] text-white py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 text-sm"
+              className="w-full bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)] hover:from-[var(--brand-primary-dark)] hover:to-[var(--brand-primary-deep)] text-white py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 text-sm"
             >
               <ShoppingCart size={18} className="mr-2" />
               Add to Cart Now

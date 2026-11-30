@@ -1,6 +1,7 @@
-import { useMemo } from "react";
+﻿import { useMemo } from "react";
 
-import { Product } from "../types/shopify";
+import { Product } from "../types/storefront";
+import { brand } from "../config/brand";
 
 interface ProductDescriptionProps {
   product: Pick<Product, "description" | "descriptionHtml">;
@@ -147,12 +148,12 @@ function isSafeUrl(value: string): boolean {
 function resolveAppLink(value: string): LinkResolution | null {
   try {
     const parsed = new URL(value, window.location.origin);
-    const isAlCleanHost =
-      parsed.hostname === "alclean.pk" ||
-      parsed.hostname === "www.alclean.pk" ||
+    const isStoreHost =
+      parsed.hostname === brand.domain ||
+      parsed.hostname === `www.${brand.domain}` ||
       parsed.hostname === window.location.hostname;
 
-    if (isAlCleanHost) {
+    if (isStoreHost) {
       const pathMatch = parsed.pathname.match(
         /\/products\/([^/?#]+)|\/collections\/[^/]+\/products\/([^/?#]+)/i,
       );
@@ -299,7 +300,7 @@ export function ProductDescription({
     <div
       className={[
         "product-description space-y-3 text-gray-600",
-        "[&_a]:text-[#6DB33F] [&_a]:underline [&_a]:underline-offset-4",
+        "[&_a]:text-[var(--brand-primary)] [&_a]:underline [&_a]:underline-offset-4",
         "[&_h1]:text-2xl [&_h1]:font-bold [&_h1]:text-gray-900",
         "[&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-gray-900",
         "[&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-gray-900",

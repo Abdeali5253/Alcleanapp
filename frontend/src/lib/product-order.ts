@@ -1,4 +1,4 @@
-import { Product } from "../types/shopify";
+import { Product } from "../types/storefront";
 
 export function sortProductsInStockFirst(products: Product[]): Product[] {
   return [...products].sort((a, b) => {

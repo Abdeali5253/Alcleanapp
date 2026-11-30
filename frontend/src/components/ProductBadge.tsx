@@ -1,4 +1,4 @@
-interface ProductBadgeProps {
+﻿interface ProductBadgeProps {
   type: "discount" | "new" | "limited";
   value?: number;
 }
@@ -11,7 +11,7 @@ export function ProductBadge({ type, value }: ProductBadgeProps) {
     },
     new: {
       text: "NEW",
-      className: "bg-gradient-to-r from-[#6DB33F] to-[#5da035] text-white",
+      className: "bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)] text-white",
     },
     limited: {
       text: "LIMITED",
