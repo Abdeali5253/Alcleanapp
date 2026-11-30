@@ -191,7 +191,7 @@ app.use(
 if (process.env.NODE_ENV !== 'test') {
   app.listen(port, '0.0.0.0', () => {
     console.log('--------------------------------');
-    console.log('Alclean / Albizco Backend Server');
+    console.log('Alclean / Albizco ERP API Gateway');
     console.log('--------------------------------');
     console.log(`Port: ${port}`);
     console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
@@ -205,16 +205,24 @@ if (process.env.NODE_ENV !== 'test') {
           : 'Not configured'
       }`,
     );
-    console.log(`Alclean ERP: ${isErpConfigured('alclean') ? 'Configured' : 'Not configured'}`);
-    console.log(`Albizco ERP: ${isErpConfigured('albizco') ? 'Configured' : 'Not configured'}`);
-    console.log('Frontend clients should only call backend /api routes.');
+    const keyState = (name: string) => process.env[name]?.trim() ? 'configured' : 'MISSING';
+    console.log(
+      `Alclean ERP: ${isErpConfigured('alclean') ? 'configured' : 'NOT CONFIGURED'} ` +
+      `(iOS key: ${keyState('ALCLEAN_ERP_IOS_KEY')}, Android key: ${keyState('ALCLEAN_ERP_ANDROID_KEY')})`,
+    );
+    console.log(
+      `Albizco ERP: ${isErpConfigured('albizco') ? 'configured' : 'NOT CONFIGURED'} ` +
+      `(iOS key: ${keyState('ALBIZCO_ERP_IOS_KEY')}, Android key: ${keyState('ALBIZCO_ERP_ANDROID_KEY')})`,
+    );
+    console.log('Product, customer and order data source: ERP API.');
+    console.log('ERP keys are selected by storefront and platform and are never sent to the app.');
     console.log('');
     console.log('Available routes:');
     console.log(`API version: ${apiVersion}`);
     console.log('  GET  /health');
-    console.log('  GET  /api/storefront/v1/site');
-    console.log('  GET  /api/storefront/v1/products');
-    console.log('  POST /api/storefront/v1/orders');
+    console.log('  GET  /api/storefront/v1/site|collections|products|search|resolve');
+    console.log('  POST /api/storefront/v1/auth/start|auth/verify|delivery-quote|orders|track');
+    console.log('  GET/POST/PUT/DELETE /api/storefront/v1/account');
     console.log('  POST /api/storefront/v1/quotations');
     console.log('  POST /api/notifications/register');
     console.log('--------------------------------');

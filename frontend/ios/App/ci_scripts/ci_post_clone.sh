@@ -41,9 +41,14 @@ do
   fi
 done
 
-# The archive action intentionally disables automatic package resolution.
-# Keep the committed Package.resolved file; it pins native messaging and
-# secure-storage dependencies for the archive action.
+# Capacitor sync can change the native package graph as npm dependencies
+# change. Xcode Cloud archives with automatic resolution disabled, so refresh
+# the workspace lockfile here before the archive action starts.
+RESOLVED_FILE="$FRONTEND_DIR/ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+if [ -f "$RESOLVED_FILE" ]; then
+  rm "$RESOLVED_FILE"
+fi
+
 xcodebuild -resolvePackageDependencies \
   -project "$FRONTEND_DIR/ios/App/App.xcodeproj" \
   -scheme App
