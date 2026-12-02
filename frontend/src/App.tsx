@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import {
   HashRouter as Router,
   Routes,
@@ -7,34 +7,33 @@ import {
   useNavigate,
   useLocation,
 } from "react-router-dom";
-import { Wishlist } from "./components/Wishlist";
-import { ProductsErp } from "./components/ProductsErp";
-import { ProductDetail } from "./components/ProductDetail";
-import { Cart } from "./components/Cart";
-import { TrackingErp } from "./components/TrackingErp";
-import { AccountErp } from "./components/AccountErp";
-import { EditProfile } from "./components/EditProfile";
-import { HelpSupport } from "./components/HelpSupport";
-import { CheckoutErp } from "./components/CheckoutErp";
-import { ContactUs } from "./components/ContactUs";
-import { AboutUs } from "./components/AboutUs";
-import { NotificationInbox } from "./components/NotificationInbox";
-import { NotificationSettings } from "./components/NotificationSettings";
-import { NotificationPrompt } from "./components/NotificationPrompt";
+const Wishlist = lazy(() => import("./components/Wishlist").then((module) => ({ default: module.Wishlist })));
+const ProductsErp = lazy(() => import("./components/ProductsErp").then((module) => ({ default: module.ProductsErp })));
+const ProductDetail = lazy(() => import("./components/ProductDetail").then((module) => ({ default: module.ProductDetail })));
+const Cart = lazy(() => import("./components/Cart").then((module) => ({ default: module.Cart })));
+const TrackingErp = lazy(() => import("./components/TrackingErp").then((module) => ({ default: module.TrackingErp })));
+const AccountErp = lazy(() => import("./components/AccountErp").then((module) => ({ default: module.AccountErp })));
+const EditProfile = lazy(() => import("./components/EditProfile").then((module) => ({ default: module.EditProfile })));
+const HelpSupport = lazy(() => import("./components/HelpSupport").then((module) => ({ default: module.HelpSupport })));
+const CheckoutErp = lazy(() => import("./components/CheckoutErp").then((module) => ({ default: module.CheckoutErp })));
+const ContactUs = lazy(() => import("./components/ContactUs").then((module) => ({ default: module.ContactUs })));
+const AboutUs = lazy(() => import("./components/AboutUs").then((module) => ({ default: module.AboutUs })));
+const NotificationInbox = lazy(() => import("./components/NotificationInbox").then((module) => ({ default: module.NotificationInbox })));
+const NotificationSettings = lazy(() => import("./components/NotificationSettings").then((module) => ({ default: module.NotificationSettings })));
 import { SplashScreen } from "./components/SplashScreen";
 import { BottomNav } from "./components/BottomNav";
-import { SupremeOffers } from "./components/SupremeOffers";
 import { BackendStatus } from "./components/BackendStatus";
 import { Toaster } from "./components/ui/sonner";
 import { notificationService } from "./lib/notifications";
-import { HomeErp } from "./components/HomeErp";
+const HomeErp = lazy(() => import("./components/HomeErp").then((module) => ({ default: module.HomeErp })));
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { App as CapApp } from "@capacitor/app";
 import { toast } from "sonner";
 import { authService } from "./lib/auth";
 import { getAllowedDeepLinkPath } from "./lib/deep-links";
 import { brand, isAlbizco } from "./config/brand";
-import { QuotationRequest } from "./components/QuotationRequest";
+const QuotationRequest = lazy(() => import("./components/QuotationRequest").then((module) => ({ default: module.QuotationRequest })));
+const SupremeOffers = lazy(() => import("./components/SupremeOffers").then((module) => ({ default: module.SupremeOffers })));
 
 type StatusBarStyle = "DARK" | "LIGHT" | "DEFAULT";
 interface StatusBarPlugin {
@@ -270,6 +269,7 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-gray-50 app-shell">
+      <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
       <Routes>
         <Route path="/" element={<HomeErp />} />
         <Route
@@ -303,6 +303,7 @@ function AppContent() {
         <Route path="/supreme-offers" element={<SupremeOffers />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
       <BottomNav />
       {/* Removed NotificationPrompt - using only Android system dialog */}
       <Toaster />

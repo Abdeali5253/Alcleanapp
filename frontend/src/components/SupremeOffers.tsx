@@ -3,7 +3,7 @@ import { Tag, TrendingDown } from "lucide-react";
 import { UnifiedHeader } from "./UnifiedHeader";
 import { ProductCard } from "./ProductCard";
 import { Product } from "../types/storefront";
-import { getProductsByCollection } from "../lib/storefront";
+import { getBestSellers, getProductsByCollection } from "../lib/storefront";
 import { ProductCardSkeleton } from "./ProductCardSkeleton";
 import { toast } from "sonner";
 import { cartService } from "../lib/cart";
@@ -38,7 +38,6 @@ export function SupremeOffers() {
 
         // If no sale collection is configured, keep the page useful with best sellers.
         if (offerProducts.length === 0) {
-          const { getBestSellers } = await import("../lib/storefront");
           offerProducts = await getBestSellers(24);
           console.log(
             `[SupremeOffers] No sale collection, showing ${offerProducts.length} best sellers`,
