@@ -1,11 +1,18 @@
 ﻿import { useState, useEffect, useRef } from "react";
-import { Search, X, TrendingUp, Clock, Tag } from "lucide-react";
+import { Search, X, TrendingUp, Clock, Tag, Eye } from "lucide-react";
 import { Product } from "../types/storefront";
-import { getAllProducts } from "../lib/storefront";
+import { searchProducts } from "../lib/storefront";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { sortProductsInStockFirst } from "../lib/product-order";
 import { brand, brandStorageKey } from "../config/brand";
+import {
+  getRecentlyViewedProducts,
+  getTopSearches,
+  recordSearch,
+  type RecentlyViewedProduct,
+  type SearchHistoryEntry,
+} from "../lib/search-history";
 
 interface EnhancedSearchProps {
   isOpen: boolean;
@@ -28,62 +35,43 @@ const popularSearches = brand.code === "albizco" ? [
   "Fabric Softener",
 ];
 
-const recentSearchesKey = brandStorageKey("recent_searches");
 const cachedSearchQueryKey = brandStorageKey("cached_search_query");
 
 export function EnhancedSearch({ isOpen, onClose }: EnhancedSearchProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [searchError, setSearchError] = useState(false);
+  const [recentSearches, setRecentSearches] = useState<SearchHistoryEntry[]>([]);
+  const [recentlyViewed, setRecentlyViewed] = useState<RecentlyViewedProduct[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Load recent searches from localStorage
+  // Refresh personalized suggestions every time the drawer opens.
   useEffect(() => {
+    if (!isOpen) return;
     try {
-      const stored = localStorage.getItem(recentSearchesKey);
-      if (stored) {
-        setRecentSearches(JSON.parse(stored));
-      }
-
-      const cachedQuery = sessionStorage.getItem(cachedSearchQueryKey);
-      if (cachedQuery) {
-        setSearchQuery(cachedQuery);
-      }
+      setRecentSearches(getTopSearches());
+      setRecentlyViewed(getRecentlyViewedProducts());
     } catch (e) {
       console.error("Failed to load search state");
     }
-  }, []);
+  }, [isOpen]);
 
   useEffect(() => {
+    if (!isOpen) return;
     const params = new URLSearchParams(location.search);
     const searchFromUrl = params.get("search");
 
     if (searchFromUrl) {
       setSearchQuery(searchFromUrl);
       sessionStorage.setItem(cachedSearchQueryKey, searchFromUrl);
+    } else {
+      setSearchQuery("");
+      sessionStorage.removeItem(cachedSearchQueryKey);
     }
-  }, [location.search]);
-
-  // Load all products once
-  useEffect(() => {
-    const loadProducts = async () => {
-      try {
-        setAllProducts(await getAllProducts(500));
-      } catch (error) {
-        console.error("Failed to load products:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (isOpen && allProducts.length === 0) {
-      loadProducts();
-    }
-  }, [isOpen]);
+  }, [isOpen, location.search]);
 
   // Auto-focus input
   useEffect(() => {
@@ -92,28 +80,40 @@ export function EnhancedSearch({ isOpen, onClose }: EnhancedSearchProps) {
     }
   }, [isOpen]);
 
-  // Filter products when search query changes
+  // Ask the storefront search endpoint for suggestions instead of searching a
+  // partial, locally cached catalogue. Debouncing avoids a request per keystroke.
   useEffect(() => {
-    if (!searchQuery.trim()) {
+    const query = searchQuery.trim();
+    if (!isOpen || !query) {
       setFilteredProducts([]);
+      setSearchError(false);
+      setLoading(false);
       return;
     }
 
-    const query = searchQuery.toLowerCase();
-    const results = sortProductsInStockFirst(
-      allProducts.filter(
-        (p) =>
-          p.title.toLowerCase().includes(query) ||
-          p.description?.toLowerCase().includes(query) ||
-          p.productType.toLowerCase().includes(query) ||
-          p.category.toLowerCase().includes(query) ||
-          p.tags.some((t) => t.toLowerCase().includes(query)),
-      ),
-    )
-      .slice(0, 12);
+    let cancelled = false;
+    setLoading(true);
+    setSearchError(false);
+    const timer = window.setTimeout(async () => {
+      try {
+        const results = await searchProducts(query, 12);
+        if (!cancelled) setFilteredProducts(sortProductsInStockFirst(results).slice(0, 12));
+      } catch (error) {
+        console.error("Failed to search products:", error);
+        if (!cancelled) {
+          setFilteredProducts([]);
+          setSearchError(true);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }, 250);
 
-    setFilteredProducts(results);
-  }, [searchQuery, allProducts]);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [isOpen, searchQuery]);
 
   useEffect(() => {
     const trimmedQuery = searchQuery.trim();
@@ -127,12 +127,8 @@ export function EnhancedSearch({ isOpen, onClose }: EnhancedSearchProps) {
 
   const saveRecentSearch = (query: string) => {
     if (!query.trim()) return;
-    const updated = [query, ...recentSearches.filter((s) => s !== query)].slice(
-      0,
-      5
-    );
-    setRecentSearches(updated);
-    localStorage.setItem(recentSearchesKey, JSON.stringify(updated));
+    recordSearch(query);
+    setRecentSearches(getTopSearches());
   };
 
   const handleSearch = (query: string) => {
@@ -144,10 +140,14 @@ export function EnhancedSearch({ isOpen, onClose }: EnhancedSearchProps) {
   };
 
   const handleProductClick = (product: Product) => {
-    saveRecentSearch(product.title);
-    sessionStorage.setItem(cachedSearchQueryKey, product.title);
+    if (searchQuery.trim()) saveRecentSearch(searchQuery);
     onClose();
-    navigate(`/product/${encodeURIComponent(product.id)}`);
+    navigate(`/product/${encodeURIComponent(product.handle || product.id)}`);
+  };
+
+  const handleRecentlyViewedClick = (product: RecentlyViewedProduct) => {
+    onClose();
+    navigate(`/product/${encodeURIComponent(product.handle)}`);
   };
 
   if (!isOpen) return null;
@@ -219,19 +219,54 @@ export function EnhancedSearch({ isOpen, onClose }: EnhancedSearchProps) {
                   <div>
                     <div className="flex items-center gap-2 text-gray-600 mb-3">
                       <Clock size={16} />
-                      <span className="font-medium">Recent Searches</span>
+                      <span className="font-medium">Your Top Searches</span>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {recentSearches.map((search, i) => (
+                      {recentSearches.map((search) => (
                         <button
-                          key={i}
+                          key={search.query.toLocaleLowerCase()}
                           onClick={() => {
-                            setSearchQuery(search);
-                            handleSearch(search);
+                            setSearchQuery(search.query);
+                            handleSearch(search.query);
                           }}
                           className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-full text-sm text-gray-700 transition-colors"
                         >
-                          {search}
+                          {search.query}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Recently Viewed */}
+                {recentlyViewed.length > 0 && (
+                  <div>
+                    <div className="flex items-center gap-2 text-gray-600 mb-3">
+                      <Eye size={16} />
+                      <span className="font-medium">Recently Viewed</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                      {recentlyViewed.map((product) => (
+                        <button
+                          key={product.handle}
+                          onClick={() => handleRecentlyViewedClick(product)}
+                          className="overflow-hidden rounded-xl border border-gray-200 bg-white text-left transition-colors hover:border-[var(--brand-primary)]"
+                        >
+                          <div className="aspect-square bg-gray-50">
+                            <ImageWithFallback
+                              src={product.image}
+                              alt={product.title}
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                          <div className="p-2">
+                            <p className="line-clamp-1 text-xs font-medium text-gray-800">
+                              {product.title}
+                            </p>
+                            <p className="mt-1 text-xs font-bold text-[var(--brand-primary)]">
+                              Rs.{Number(product.price || 0).toLocaleString()}
+                            </p>
+                          </div>
                         </button>
                       ))}
                     </div>
@@ -267,35 +302,30 @@ export function EnhancedSearch({ isOpen, onClose }: EnhancedSearchProps) {
                     <span className="font-medium">Shop by Category</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    {[
-                      {
-                        name: "Cleaning Chemicals",
-                        link: "/products?category=cleaning-chemicals",
-                      },
-                      {
-                        name: "Cleaning Equipment",
-                        link: "/products?category=cleaning-equipment",
-                      },
-                      {
-                        name: "Car Washing",
-                        link: "/products?category=car-washing",
-                      },
-                      {
-                        name: "Dishwashing",
-                        link: "/products?category=dishwashing",
-                      },
-                    ].map((cat, i) => (
+                    {brand.categories.slice(0, 4).map((cat) => (
                       <Link
-                        key={i}
-                        to={cat.link}
+                        key={cat.handle}
+                        to={`/products?category=${encodeURIComponent(cat.handle)}`}
                         onClick={onClose}
                         className="px-4 py-3 bg-white border border-gray-200 hover:border-[var(--brand-primary)] rounded-xl text-sm text-gray-700 text-center transition-colors"
                       >
-                        {cat.name}
+                        {cat.title}
                       </Link>
                     ))}
                   </div>
                 </div>
+              </div>
+            ) : searchError ? (
+              <div className="p-8 text-center">
+                <Search size={48} className="mx-auto mb-4 text-gray-300" />
+                <p className="font-medium text-gray-600">Search is temporarily unavailable</p>
+                <p className="mt-2 text-sm text-gray-400">Please check your connection and try again</p>
+                <button
+                  onClick={() => handleSearch(searchQuery)}
+                  className="mt-4 rounded-xl bg-[var(--brand-primary)] px-5 py-3 text-sm font-medium text-white"
+                >
+                  Search on products page
+                </button>
               </div>
             ) : filteredProducts.length === 0 ? (
               <div className="p-8 text-center">

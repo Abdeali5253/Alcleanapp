@@ -11,6 +11,7 @@ import { cartService } from "../lib/cart";
 import { wishlistService } from "../lib/wishlist";
 import { ProductDescription } from "./ProductDescription";
 import { ProductRecommendations } from "./ProductRecommendations";
+import { recordRecentlyViewedProduct } from "../lib/search-history";
 
 export function ProductDetail() {
   const { id } = useParams<{ id: string }>();
@@ -56,6 +57,7 @@ export function ProductDetail() {
         setCatalogProducts(allProducts);
         console.log("[ProductDetail] Found product:", productData?.title);
         setProduct(productData || null);
+        if (productData) recordRecentlyViewedProduct(productData);
         const requestedVariant = new URLSearchParams(window.location.search).get("variant") || new URLSearchParams(embeddedQuery).get("variant");
         const initialVariant = productData?.variants.find((variant) => variant.code === requestedVariant && variant.available)
           || productData?.variants.find((variant) => variant.available)

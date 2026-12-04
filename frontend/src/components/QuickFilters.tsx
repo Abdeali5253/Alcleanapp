@@ -58,9 +58,9 @@ export function QuickFilters({
 
   const sortOptions = [
     { value: "featured", label: "Featured" },
-    { value: "price-low", label: "Price â†‘" },
-    { value: "price-high", label: "Price â†“" },
-    { value: "name", label: "A-Z" },
+    { value: "price-low", label: "Price ↑" },
+    { value: "price-high", label: "Price ↓" },
+    { value: "name", label: "Name A-Z" },
     { value: "discount", label: "Discount" },
   ];
 
@@ -88,7 +88,7 @@ export function QuickFilters({
               : "bg-white border border-gray-200 text-gray-600"
           }`}
         >
-          âœ“ Stock
+          ✓ In stock
         </button>
 
         {/* Price Dropdown */}
