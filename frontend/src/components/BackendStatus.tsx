@@ -39,11 +39,11 @@ export function BackendStatus() {
       setStatus("not-found");
       if (error instanceof TypeError && error.message.includes("fetch")) {
         setErrorMessage(
-          "Backend service not available (check if port 8001 is running)"
+          "Backend service not available (check if port 8001 is running)",
         );
       } else {
         setErrorMessage(
-          error instanceof Error ? error.message : "Unknown error"
+          error instanceof Error ? error.message : "Unknown error",
         );
       }
     }
@@ -86,7 +86,7 @@ export function BackendStatus() {
           <div className="flex items-center gap-3">
             <CheckCircle className="w-5 h-5 text-green-600" />
             <div>
-              <p className="text-green-900">Backend Connected âœ“</p>
+              <p className="text-green-900">Backend Connected œ“</p>
               <p className="text-green-700 text-sm">
                 {brand.name} ERP integration working
               </p>
@@ -130,7 +130,8 @@ export function BackendStatus() {
           ) : (
             <div className="mt-3 p-3 bg-white rounded border border-red-200 text-sm">
               <p className="text-red-900 mb-2">
-                âš ï¸ Orders cannot be placed until the {brand.name} API is reachable
+                ¸ Orders cannot be placed until the {brand.name} API is
+                reachable
               </p>
 
               <div className="space-y-2 text-red-800">

@@ -15,71 +15,85 @@ const faqs: FAQ[] = [
   {
     category: "Returns & Exchanges",
     question: "What is your return and exchange policy?",
-    answer: "We only accept returns and exchanges for damaged items. If you receive a damaged product, please send us a video and photo proof via WhatsApp within 24 hours of delivery. Our team will review your case and arrange for a replacement or refund. Please note that we do not accept returns for change of mind or incorrect orders."
+    answer:
+      "We only accept returns and exchanges for damaged items. If you receive a damaged product, please send us a video and photo proof via WhatsApp within 24 hours of delivery. Our team will review your case and arrange for a replacement or refund. Please note that we do not accept returns for change of mind or incorrect orders.",
   },
   {
     category: "Returns & Exchanges",
     question: "How do I report a damaged item?",
-    answer: "To report a damaged item, please contact us on WhatsApp at +92 334 3353327 or +92 300 7252536 within 24 hours of receiving your order. Send clear photos and a short video showing the damage. Include your order number in the message. Our team will respond within 24 hours and arrange for a replacement."
+    answer:
+      "To report a damaged item, please contact us on WhatsApp at +92 334 3353327 or +92 300 7252536 within 24 hours of receiving your order. Send clear photos and a short video showing the damage. Include your order number in the message. Our team will respond within 24 hours and arrange for a replacement.",
   },
   {
     category: "Delivery",
     question: "How long does delivery take?",
-    answer: "Delivery time depends on your location:\n\nâ€¢ Karachi: 1-2 business days\nâ€¢ Lahore: 1-2 business days\nâ€¢ Islamabad/Rawalpindi: 1-2 business days\nâ€¢ Other cities: 4-5 business days\n\nOrders are processed within 24 hours of confirmation. You will receive tracking information once your order is shipped."
+    answer:
+      "Delivery time depends on your location:\n\n  Karachi: 1-2 business days\n  Lahore: 1-2 business days\n Islamabad/Rawalpindi: 1-2 business days\n Other cities: 4-5 business days\n\nOrders are processed within 24 hours of confirmation. You will receive tracking information once your order is shipped.",
   },
   {
     category: "Delivery",
     question: "Do you deliver across Pakistan?",
-    answer: "Yes! We deliver to all major cities and towns across Pakistan. Our main hubs are in Karachi, Lahore, and Rawalpindi, ensuring fast delivery to these areas. We also deliver to remote locations, though delivery may take 4-5 business days."
+    answer:
+      "Yes! We deliver to all major cities and towns across Pakistan. Our main hubs are in Karachi, Lahore, and Rawalpindi, ensuring fast delivery to these areas. We also deliver to remote locations, though delivery may take 4-5 business days.",
   },
   {
     category: "Delivery",
     question: "What are your delivery charges?",
-    answer: "Delivery charges vary by location:\n\nâ€¢ Karachi, Lahore, Islamabad, Rawalpindi: Fixed Rs. 200\nâ€¢ Other cities: Rs. 50 per kg\n\nDelivery charges are calculated automatically at checkout based on your location and order weight."
+    answer:
+      "Delivery charges vary by location:\n\n  Karachi, Lahore, Islamabad, Rawalpindi: Fixed Rs. 200\n Other cities: Rs. 50 per kg\n\nDelivery charges are calculated automatically at checkout based on your location and order weight.",
   },
   {
     category: "Store Information",
     question: "What are your store timings?",
-    answer: "Our stores are open:\n\nâ€¢ Monday to Saturday: 9:00 AM - 6:00 PM\nâ€¢ Sunday: Closed\n\nOur online store is available 24/7. You can place orders anytime, and we'll process them during business hours. For urgent queries, please contact us via WhatsApp during store hours."
+    answer:
+      "Our stores are open:\n\n  Monday to Saturday: 9:00 AM - 6:00 PM\n  Sunday: Closed\n\nOur online store is available 24/7. You can place orders anytime, and we'll process them during business hours. For urgent queries, please contact us via WhatsApp during store hours.",
   },
   {
     category: "Store Information",
     question: "Where are your stores located?",
-    answer: "We have three locations:\n\n1. Karachi (Head Office): Shop no 1, Husamia Manzil, Kutcury Road, Pakistan Chowk\n\n2. Lahore: Shop no 1, Mashallah Plaza, 33 Nisbat Road\n\n3. Rawalpindi: Shop # 455-3, Opposite to HBL Bank Adamjee Road, Saddar\n\nYou can visit any of our stores for in-person shopping or product inquiries."
+    answer:
+      "We have three locations:\n\n1. Karachi (Head Office): Shop no 1, Husamia Manzil, Kutcury Road, Pakistan Chowk\n\n2. Lahore: Shop no 1, Mashallah Plaza, 33 Nisbat Road\n\n3. Rawalpindi: Shop # 455-3, Opposite to HBL Bank Adamjee Road, Saddar\n\nYou can visit any of our stores for in-person shopping or product inquiries.",
   },
   {
     category: "Orders",
     question: "How can I track my order?",
-    answer: "Once your order is shipped, you'll receive a tracking number via SMS and email. You can track your order in the 'Tracking' section of the app. Simply login to your account and go to the Tracking page to see real-time updates on your order status."
+    answer:
+      "Once your order is shipped, you'll receive a tracking number via SMS and email. You can track your order in the 'Tracking' section of the app. Simply login to your account and go to the Tracking page to see real-time updates on your order status.",
   },
   {
     category: "Orders",
     question: "Can I cancel or modify my order?",
-    answer: "You can cancel or modify your order within 2 hours of placing it. After that, the order goes into processing and cannot be changed. To cancel or modify an order, please contact us immediately via WhatsApp at +92 334 3353327 with your order number."
+    answer:
+      "You can cancel or modify your order within 2 hours of placing it. After that, the order goes into processing and cannot be changed. To cancel or modify an order, please contact us immediately via WhatsApp at +92 334 3353327 with your order number.",
   },
   {
     category: "Payment",
     question: "What payment methods do you accept?",
-    answer: "The app currently accepts Cash on Delivery (COD). Checkout shows the current item prices, discount, delivery charge, and exact amount to pay the rider."
+    answer:
+      "The app currently accepts Cash on Delivery (COD). Checkout shows the current item prices, discount, delivery charge, and exact amount to pay the rider.",
   },
   {
     category: "Products",
     question: "Are your products original and authentic?",
-    answer: brand.code === "albizco" ? "We source and stock practical gift, promotional and corporate products with clear live availability. Contact our team when you need personalization, printing or help selecting items for a campaign." : "Yes, all our products are 100% original and sourced directly from authorized distributors and manufacturers. We are one of Pakistan's leading suppliers of cleaning chemicals and equipment, serving both retail and corporate clients. Every product comes with a quality guarantee."
+    answer:
+      brand.code === "albizco"
+        ? "We source and stock practical gift, promotional and corporate products with clear live availability. Contact our team when you need personalization, printing or help selecting items for a campaign."
+        : "Yes, all our products are 100% original and sourced directly from authorized distributors and manufacturers. We are one of Pakistan's leading suppliers of cleaning chemicals and equipment, serving both retail and corporate clients. Every product comes with a quality guarantee.",
   },
   {
     category: "Products",
     question: "Do you offer bulk discounts for corporate orders?",
-    answer: `Yes. We handle bulk and corporate requirements. Contact us at ${brand.supportPhoneDisplay} or ${brand.corporateEmail}, or use the business quotation form in the app for customized pricing.`
+    answer: `Yes. We handle bulk and corporate requirements. Contact us at ${brand.supportPhoneDisplay} or ${brand.corporateEmail}, or use the business quotation form in the app for customized pricing.`,
   },
   {
     category: "Account",
     question: "Why do I need to create an account?",
-    answer: "Creating an account allows you to:\n\nâ€¢ Track your orders in real-time\nâ€¢ View order history\nâ€¢ Save delivery addresses\nâ€¢ Receive personalized notifications about offers and discounts\nâ€¢ Faster checkout process\nâ€¢ Easy access to customer support\n\nSign in with the 6-digit WhatsApp code sent to your mobile; there is no password to remember."
-  }
+    answer:
+      "Creating an account allows you to:\n\n Track your orders in real-time\n View order history\n Save delivery addresses\n Receive personalized notifications about offers and discounts\n  Faster checkout process\n  Easy access to customer support\n\nSign in with the 6-digit WhatsApp code sent to your mobile; there is no password to remember.",
+  },
 ];
 
-const categories = Array.from(new Set(faqs.map(faq => faq.category)));
+const categories = Array.from(new Set(faqs.map((faq) => faq.category)));
 
 export function HelpSupport() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -89,9 +103,10 @@ export function HelpSupport() {
     setOpenIndex(openIndex === index ? null : index);
   };
 
-  const filteredFAQs = selectedCategory === "All" 
-    ? faqs 
-    : faqs.filter(faq => faq.category === selectedCategory);
+  const filteredFAQs =
+    selectedCategory === "All"
+      ? faqs
+      : faqs.filter((faq) => faq.category === selectedCategory);
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
@@ -147,16 +162,24 @@ export function HelpSupport() {
                 className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 transition-colors"
               >
                 <div className="flex-1 pr-4">
-                  <div className="text-xs text-[var(--brand-primary)] mb-1">{faq.category}</div>
+                  <div className="text-xs text-[var(--brand-primary)] mb-1">
+                    {faq.category}
+                  </div>
                   <div className="text-gray-900">{faq.question}</div>
                 </div>
                 {openIndex === index ? (
-                  <ChevronUp size={20} className="text-gray-400 flex-shrink-0" />
+                  <ChevronUp
+                    size={20}
+                    className="text-gray-400 flex-shrink-0"
+                  />
                 ) : (
-                  <ChevronDown size={20} className="text-gray-400 flex-shrink-0" />
+                  <ChevronDown
+                    size={20}
+                    className="text-gray-400 flex-shrink-0"
+                  />
                 )}
               </button>
-              
+
               {openIndex === index && (
                 <div className="px-4 pb-4">
                   <div className="text-gray-700 whitespace-pre-line border-t border-gray-100 pt-4">
@@ -172,9 +195,10 @@ export function HelpSupport() {
         <div className="bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-primary-dark)] rounded-2xl p-6 text-white">
           <h2 className="text-xl mb-2">Still need help?</h2>
           <p className="text-white/90 mb-4">
-            Can't find what you're looking for? Our support team is here to help!
+            Can't find what you're looking for? Our support team is here to
+            help!
           </p>
-          
+
           <div className="space-y-3">
             <a
               href={`https://wa.me/${brand.whatsapp}`}
@@ -185,7 +209,9 @@ export function HelpSupport() {
               <MessageCircle size={20} />
               <div className="flex-1">
                 <div className="text-sm">WhatsApp Support</div>
-                <div className="text-xs text-white/80">{brand.supportPhoneDisplay}</div>
+                <div className="text-xs text-white/80">
+                  {brand.supportPhoneDisplay}
+                </div>
               </div>
             </a>
 
@@ -196,7 +222,9 @@ export function HelpSupport() {
               <Phone size={20} />
               <div className="flex-1">
                 <div className="text-sm">Call Us</div>
-                <div className="text-xs text-white/80">Mon-Sat, 9 AM - 6 PM</div>
+                <div className="text-xs text-white/80">
+                  Mon-Sat, 9 AM - 6 PM
+                </div>
               </div>
             </a>
 
