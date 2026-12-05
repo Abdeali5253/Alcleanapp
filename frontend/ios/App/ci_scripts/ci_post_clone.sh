@@ -41,15 +41,16 @@ do
   fi
 done
 
-# Capacitor sync can change the native package graph as npm dependencies
-# change. Resolve the updated graph into the checked-in workspace lockfile
-# before Xcode Cloud archives with automatic resolution disabled.
+# Xcode Cloud intentionally disables automatic package resolution. Download
+# and validate exactly the versions committed in Package.resolved; update and
+# commit that file from Xcode whenever the native package graph changes.
 RESOLVED_FILE="$FRONTEND_DIR/ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
 xcodebuild -resolvePackageDependencies \
   -project "$FRONTEND_DIR/ios/App/App.xcodeproj" \
-  -scheme App
+  -scheme App \
+  -disableAutomaticPackageResolution
 
 if [ ! -s "$RESOLVED_FILE" ]; then
-  echo "error: Xcode did not create or update $RESOLVED_FILE"
+  echo "error: committed Swift package lockfile is missing: $RESOLVED_FILE"
   exit 1
 fi
