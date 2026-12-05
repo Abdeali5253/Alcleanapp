@@ -24,17 +24,17 @@
   },
   "dependencies": {
     "@aparajita/capacitor-secure-storage": "^8.0.0",
-    "@capacitor-firebase/messaging": "^8.3.0",
-    "@capacitor/android": "^8.5.3",
+    "@capacitor-firebase/messaging": "^8.7.0",
+    "@capacitor/android": "^8.6.3",
     "@capacitor/app": "^8.1.2",
-    "@capacitor/core": "^8.5.3",
-    "@capacitor/ios": "^8.5.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
     "@capacitor/local-notifications": "^8.3.0",
     "@radix-ui/react-label": "^2.1.8",
     "@radix-ui/react-slot": "^1.2.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "firebase": "^12.7.0",
+    "firebase": "^12.19.0",
     "lucide-react": "^0.487.0",
     "motion": "^11.0.0",
     "next-themes": "^0.4.6",
@@ -46,7 +46,7 @@
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.5.3",
+    "@capacitor/cli": "^8.6.3",
     "@types/node": "^20.10.0",
     "@types/react": "^18.2.45",
     "@types/react-dom": "^18.2.18",
@@ -61,12 +61,16 @@
   },
   "allowScripts": {
     "esbuild@0.25.12": true,
-    "protobufjs@7.6.5": true,
-    "@firebase/util@1.13.0": true,
-    "@swc/core@1.15.7": true,
+    "protobufjs@7.6.6": true,
+    "@firebase/util@1.15.3": true,
+    "@swc/core@1.16.2": true,
     "fsevents@2.3.3": true
   },
   "overrides": {
-    "uuid": "11.1.1"
+    "uuid": "11.1.1",
+    "@grpc/grpc-js": "1.14.7",
+    "glob": "14.0.6",
+    "minimatch": "11.0.10",
+    "tar": "8.1.3"
   }
 }

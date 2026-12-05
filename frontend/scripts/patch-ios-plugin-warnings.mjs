@@ -41,6 +41,6 @@ patchFile(
 patchFile(
   "node_modules/@capacitor-firebase/messaging/ios/Plugin/FirebaseMessaging.swift",
   'case "alert":\n                presentationOptions.insert(.alert)',
-  'case "alert":\n                presentationOptions.formUnion([.banner, .list])',
+  'case "alert":\n                presentationOptions.insert(.banner)\n                presentationOptions.insert(.list)',
   "Firebase Messaging presentation options",
 );
