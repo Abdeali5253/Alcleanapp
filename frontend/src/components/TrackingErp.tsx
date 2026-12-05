@@ -2,7 +2,9 @@
 import {
   CheckCircle,
   Clock,
+  ExternalLink,
   Loader2,
+  MapPin,
   Package,
   RefreshCw,
   Search,
@@ -20,23 +22,13 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { brand } from "../config/brand";
+import { normalizeAccountOrder } from "../lib/order-tracking";
 
 function stageIcon(stage?: string) {
   if (stage === "delivered") return <CheckCircle className="text-green-600" />;
   if (stage === "cancelled") return <XCircle className="text-red-600" />;
   if (stage === "on_the_way") return <Truck className="text-blue-600" />;
   return <Clock className="text-amber-600" />;
-}
-
-function normalizeOrder(raw: any): AccountOrder {
-  return {
-    ...raw,
-    id: raw.id ?? raw.order_id ?? raw.order_number,
-    order_number: String(raw.order_number ?? raw.number ?? ""),
-    total: Number(raw.total || 0),
-    created_at: raw.created_at || raw.createdAt || raw.date,
-    lines: raw.lines || raw.items || [],
-  };
 }
 
 export function TrackingErp() {
@@ -56,7 +48,7 @@ export function TrackingErp() {
     setLoading(true);
     try {
       const result = await getAccountOrders(resolved, requestedPage, 20);
-      const next = result.orders.map(normalizeOrder);
+      const next = result.orders.map(normalizeAccountOrder);
       setOrders((current) =>
         requestedPage === 1 ? next : [...current, ...next],
       );
@@ -89,7 +81,7 @@ export function TrackingErp() {
     setLoading(true);
     try {
       setGuestOrder(
-        normalizeOrder(await trackOrder(number.trim(), mobile.trim())),
+        normalizeAccountOrder(await trackOrder(number.trim(), mobile.trim())),
       );
     } catch (error: any) {
       setGuestOrder(null);
@@ -273,23 +265,46 @@ export function TrackingErp() {
                     {order.delivery.phone && (
                       <p>Contact: {order.delivery.phone}</p>
                     )}
+                    {order.tracking_url && (
+                      <a
+                        href={order.tracking_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-2 inline-flex items-center gap-1 font-semibold underline"
+                      >
+                        Open live courier tracking <ExternalLink size={14} />
+                      </a>
+                    )}
                   </div>
                 )}
                 {order.timeline && order.timeline.length > 0 && (
-                  <div className="space-y-3">
+                  <div>
+                    <h3 className="mb-3 text-sm font-bold text-gray-900">
+                      Complete tracking timeline
+                    </h3>
+                    <div className="relative space-y-0 pl-1 before:absolute before:bottom-3 before:left-[9px] before:top-3 before:w-px before:bg-gray-200">
                     {order.timeline.map((event, index) => (
                       <div
                         key={`${event.label}-${index}`}
-                        className="flex gap-3"
+                        className="relative flex gap-3 pb-4 last:pb-0"
                       >
-                        <div className="mt-1 h-2.5 w-2.5 rounded-full bg-[var(--brand-primary)]" />
-                        <div>
+                        <div
+                          className={`z-10 mt-1 h-3 w-3 shrink-0 rounded-full ring-4 ring-white ${
+                            event.completed === false ? "bg-gray-300" : "bg-[var(--brand-primary)]"
+                          }`}
+                        />
+                        <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold">
                             {event.label || event.status}
                           </p>
                           {event.details && (
                             <p className="text-xs text-gray-500">
                               {event.details}
+                            </p>
+                          )}
+                          {event.location && (
+                            <p className="mt-0.5 flex items-center gap-1 text-xs text-gray-500">
+                              <MapPin size={12} /> {event.location}
                             </p>
                           )}
                           {event.timestamp && (
@@ -302,6 +317,7 @@ export function TrackingErp() {
                         </div>
                       </div>
                     ))}
+                    </div>
                   </div>
                 )}
                 {user && (

@@ -36,6 +36,11 @@ export function HeroCarousel() {
           <img
             src={image.url}
             alt={image.title}
+            loading={index === 0 ? "eager" : "lazy"}
+            fetchPriority={index === 0 ? "high" : "auto"}
+            onError={(event) => {
+              if (index > 0 && heroImages[0]?.url) event.currentTarget.src = heroImages[0].url;
+            }}
             className="w-full h-full object-cover object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex flex-col justify-end p-4">

@@ -96,7 +96,13 @@ export function EnhancedSearch({ isOpen, onClose }: EnhancedSearchProps) {
     setSearchError(false);
     const timer = window.setTimeout(async () => {
       try {
-        const results = await searchProducts(query, 12);
+        const showResults = (results: Product[]) => {
+          if (!cancelled) {
+            setFilteredProducts(sortProductsInStockFirst(results).slice(0, 12));
+            if (results.length) setLoading(false);
+          }
+        };
+        const results = await searchProducts(query, 12, showResults);
         if (!cancelled) setFilteredProducts(sortProductsInStockFirst(results).slice(0, 12));
       } catch (error) {
         console.error("Failed to search products:", error);

@@ -8,6 +8,15 @@ interface SearchableCitySelectProps {
   loading?: boolean;
 }
 
+function normalizedCity(value: string): string {
+  return value.trim().toLocaleLowerCase();
+}
+
+export function findExactCity(cities: string[], search: string): string | undefined {
+  const wanted = normalizedCity(search);
+  return cities.find((city) => normalizedCity(city) === wanted);
+}
+
 export function SearchableCitySelect({
   cities,
   value,
@@ -15,6 +24,7 @@ export function SearchableCitySelect({
   loading = false,
 }: SearchableCitySelectProps) {
   const listId = useId();
+  const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState(value);
   const [open, setOpen] = useState(false);
@@ -30,16 +40,24 @@ export function SearchableCitySelect({
 
   useEffect(() => setSearch(value), [value]);
   useEffect(() => setActiveIndex(0), [search]);
+  useEffect(() => {
+    if (!open) return;
+    const closeFromOutside = (event: PointerEvent) => {
+      if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", closeFromOutside, true);
+    return () => document.removeEventListener("pointerdown", closeFromOutside, true);
+  }, [open]);
 
   const selectCity = (city: string) => {
     setSearch(city);
     onChange(city);
     setOpen(false);
-    inputRef.current?.focus();
+    inputRef.current?.blur();
   };
 
   return (
-    <div className="relative">
+    <div ref={containerRef} className="relative">
       <Search
         aria-hidden="true"
         className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-gray-400"
@@ -59,10 +77,12 @@ export function SearchableCitySelect({
         placeholder={loading ? "Loading cities…" : "Search and select your city"}
         className="mt-1 h-11 w-full rounded-md border border-gray-300 bg-white pl-10 pr-3 outline-none focus:border-[var(--brand-primary)] focus:ring-1 focus:ring-[var(--brand-primary)] disabled:bg-gray-50"
         onFocus={() => setOpen(true)}
-        onBlur={() => window.setTimeout(() => setOpen(false), 100)}
         onChange={(event) => {
-          setSearch(event.target.value);
-          if (value) onChange("");
+          const nextSearch = event.target.value;
+          const exactCity = findExactCity(cities, nextSearch);
+          setSearch(nextSearch);
+          if (exactCity) onChange(exactCity);
+          else if (value) onChange("");
           setOpen(true);
         }}
         onKeyDown={(event) => {
@@ -86,7 +106,9 @@ export function SearchableCitySelect({
         <div
           id={listId}
           role="listbox"
-          className="absolute z-30 mt-1 max-h-56 w-full overflow-y-auto rounded-xl border bg-white p-1 shadow-lg"
+          className="absolute z-30 mt-1 max-h-56 w-full touch-pan-y overflow-y-auto overscroll-contain rounded-xl border bg-white p-1 shadow-lg [-webkit-overflow-scrolling:touch]"
+          onTouchMove={(event) => event.stopPropagation()}
+          onWheel={(event) => event.stopPropagation()}
         >
           {matches.length ? (
             matches.map((city, index) => (
@@ -100,10 +122,7 @@ export function SearchableCitySelect({
                   index === activeIndex ? "bg-[var(--brand-soft)]" : "hover:bg-gray-50"
                 }`}
                 onMouseEnter={() => setActiveIndex(index)}
-                onPointerDown={(event) => {
-                  event.preventDefault();
-                  selectCity(city);
-                }}
+                onClick={() => selectCity(city)}
               >
                 <span>{city}</span>
                 {city === value && <Check size={17} className="text-[var(--brand-primary)]" />}

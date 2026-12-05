@@ -146,6 +146,23 @@ export function CheckoutErp() {
   const badCodes = new Map(quoteBad.map((line) => [line.code, line]));
   const discount = quote?.coupon?.ok ? quote.coupon.discount : 0;
   const total = quote ? quote.items_total - discount + quote.cod : 0;
+  const estimatedItemsTotal = items.reduce(
+    (sum, item) => sum + Number(item.variant.price || 0) * item.quantity,
+    0,
+  );
+  const displayedItemsTotal = quote?.items_total ?? estimatedItemsTotal;
+  const displayedTotal = quote ? total : estimatedItemsTotal;
+  const checkoutBlockReason = !city
+    ? "Search for your city and select it to calculate delivery."
+    : quoting
+      ? "Calculating current prices and delivery…"
+      : quoteBad.length
+        ? "Remove or update the unavailable cart items shown above."
+        : quoteError
+          ? quoteError
+          : !quote
+            ? "Delivery pricing is not available yet. Please select the city again."
+            : "";
 
   const submit = async () => {
     if (!name.trim() || !mobile.trim() || !address.trim() || !city) {
@@ -422,14 +439,14 @@ export function CheckoutErp() {
           {quoting ? (
             <div className="flex items-center gap-2 text-sm text-gray-500">
               <Loader2 className="animate-spin" size={16} />
-              Calculating current prices¦
+              Calculating current prices…
             </div>
           ) : (
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <span>Items</span>
                 <span>
-                  Rs.{Number(quote?.items_total || 0).toLocaleString()}
+                  Rs.{displayedItemsTotal.toLocaleString()}
                 </span>
               </div>
               {discount > 0 && (
@@ -482,12 +499,17 @@ export function CheckoutErp() {
           {placing ? (
             <>
               <Loader2 className="mr-2 animate-spin" />
-              Placing order¦
+              Placing order…
             </>
           ) : (
-            `Place COD order· Rs.${total.toLocaleString()}`
+            `Place COD order · Rs.${displayedTotal.toLocaleString()}`
           )}
         </Button>
+        {checkoutBlockReason && (
+          <p className="-mt-3 text-center text-sm text-gray-600" role="status">
+            {checkoutBlockReason}
+          </p>
+        )}
       </main>
     </div>
   );

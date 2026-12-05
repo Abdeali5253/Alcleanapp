@@ -1,6 +1,7 @@
 import { Capacitor } from "@capacitor/core";
 import { BACKEND_URL } from "./base-url";
 import { brand, brandStorageKey } from "../config/brand";
+import { rankProductsByQuery } from "./product-search";
 import {
   AccountOrder,
   ApiFailure,
@@ -208,7 +209,7 @@ export async function getProductById(handle: string): Promise<Product | null> {
   }
 }
 
-export async function searchProducts(
+async function searchProductsFromEndpoint(
   query: string,
   limit = 100,
   onProgress?: ProductProgressCallback,
@@ -227,6 +228,53 @@ export async function searchProducts(
     page += 1;
   }
   return canonicalizeProducts(result.slice(0, limit));
+}
+
+export async function searchProducts(
+  query: string,
+  limit = 100,
+  onProgress?: ProductProgressCallback,
+): Promise<Product[]> {
+  let catalogue: Product[] = [];
+  let endpointResults: Product[] = [];
+
+  const publish = () => {
+    onProgress?.(
+      rankProductsByQuery([...catalogue, ...endpointResults], query).slice(0, limit),
+    );
+  };
+
+  const catalogueRequest = getAllProducts(500, (products) => {
+    catalogue = products;
+    publish();
+  }).then((products) => {
+    catalogue = products;
+    publish();
+    return products;
+  });
+
+  const endpointRequest = searchProductsFromEndpoint(
+    query,
+    Math.max(100, limit),
+    (products) => {
+      endpointResults = products;
+      publish();
+    },
+  ).then((products) => {
+    endpointResults = products;
+    publish();
+    return products;
+  });
+
+  const [catalogueResult, endpointResult] = await Promise.allSettled([
+    catalogueRequest,
+    endpointRequest,
+  ]);
+  if (catalogueResult.status === "rejected" && endpointResult.status === "rejected") {
+    throw endpointResult.reason;
+  }
+
+  return rankProductsByQuery([...catalogue, ...endpointResults], query).slice(0, limit);
 }
 
 export async function resolveStorePath(path: string): Promise<any> {

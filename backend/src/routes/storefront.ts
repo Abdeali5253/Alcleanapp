@@ -6,6 +6,7 @@ import {
   type AppPlatform,
   type StorefrontSite,
 } from "../erp-client.js";
+import { enrichTrackingPayload } from "../services/courier-tracking.js";
 
 const router = Router();
 
@@ -82,7 +83,10 @@ async function forward(
     res.status(304).end();
     return;
   }
-  res.status(result.status).json(result.body);
+  const body = result.status === 200 && (path === "track" || path === "account/orders")
+    ? await enrichTrackingPayload(result.body)
+    : result.body;
+  res.status(result.status).json(body);
 }
 
 router.get("/site", (req, res, next) => forward(req, res, "site").catch(next));

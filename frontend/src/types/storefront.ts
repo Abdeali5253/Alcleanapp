@@ -119,7 +119,16 @@ export interface AccountOrder {
   discount?: number;
   delivery_charge?: number;
   delivery?: { by?: string; name?: string; phone?: string; courier?: string; tracking_number?: string };
-  timeline?: Array<{ status?: string; label?: string; details?: string; timestamp?: string; completed?: boolean }>;
+  tracking_url?: string;
+  timeline?: Array<{
+    status?: string;
+    label?: string;
+    details?: string;
+    timestamp?: string;
+    completed?: boolean;
+    location?: string;
+    courier?: string;
+  }>;
   lines?: Array<{ code: string; qty: number; title?: string; photo?: string; price?: number; available?: boolean }>;
   reorder?: Array<{ code: string; qty: number }>;
 }

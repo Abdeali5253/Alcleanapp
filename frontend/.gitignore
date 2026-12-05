@@ -5,6 +5,10 @@ TODO.md
 node_modules/
 dist/
 public/
+!public/
+public/*
+!public/alclean-carousel-1.jpg
+!public/alclean-carousel-2.png
 google-services.json
 .idea/  
 .emergent/
