@@ -15,6 +15,7 @@ import {
 import { wishlistService } from "../lib/wishlist";
 import type { Product, StoreCollection } from "../types/storefront";
 import { ProductCard } from "./ProductCard";
+import { ProductCardSkeleton } from "./ProductCardSkeleton";
 import { ProductGrid } from "./ProductGrid";
 import { QuickFilters, defaultFilters, type FilterState } from "./QuickFilters";
 import { QuickViewModal } from "./QuickViewModal";
@@ -43,14 +44,33 @@ export function ProductsErp() {
   useEffect(() => setQuery(submittedQuery), [submittedQuery]);
 
   useEffect(() => {
+    const nextQuery = query.trim();
+    if (nextQuery === submittedQuery) return;
+
+    const timer = window.setTimeout(() => {
+      if (nextQuery) recordSearch(nextQuery);
+      setParams(nextQuery ? { search: nextQuery } : {}, { replace: true });
+    }, 350);
+
+    return () => window.clearTimeout(timer);
+  }, [query, setParams, submittedQuery]);
+
+  useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    const showProgress = (result: Product[]) => {
+      if (!cancelled) setProducts(result);
+    };
     const load = submittedQuery
-      ? searchProducts(submittedQuery, 500)
+      ? searchProducts(submittedQuery, 500, showProgress)
       : activeCollection === "all"
-        ? getAllProducts(500)
-        : getProductsByCollection(activeCollection, 500).catch(() =>
-            getAllProducts(500).then((all) =>
+        ? getAllProducts(500, showProgress)
+        : getProductsByCollection(activeCollection, 500, showProgress).catch(() =>
+            getAllProducts(500, (all) =>
+              showProgress(
+                all.filter((product) => product.collections.includes(activeCollection)),
+              ),
+            ).then((all) =>
               all.filter((product) => product.collections.includes(activeCollection)),
             ),
           );
@@ -98,7 +118,7 @@ export function ProductsErp() {
     event.preventDefault();
     const nextQuery = query.trim();
     if (nextQuery) recordSearch(nextQuery);
-    setParams(nextQuery ? { search: nextQuery } : {});
+    setParams(nextQuery ? { search: nextQuery } : {}, { replace: true });
   };
 
   const add = (product: Product, qty: number) => {
@@ -129,9 +149,12 @@ export function ProductsErp() {
             size={19}
           />
           <input
+            type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search products or product codes"
+            aria-label="Search products or product codes"
+            autoComplete="off"
             className="h-12 w-full rounded-2xl border bg-white pl-11 pr-4 outline-none focus:border-[var(--brand-primary)]"
           />
         </form>
@@ -176,18 +199,14 @@ export function ProductsErp() {
           productCount={visibleProducts.length}
         />
 
-        {!loading && products.length > 0 && (
-          <p className="mb-4 text-xs text-gray-500">
+        {products.length > 0 && (
+          <p className="mb-4 flex items-center gap-2 text-xs text-gray-500" aria-live="polite">
+            {loading && <Loader2 className="animate-spin text-[var(--brand-primary)]" size={14} />}
             Showing {visibleProducts.length} products. Out-of-stock items remain searchable and appear last.
           </p>
         )}
 
-        {loading ? (
-          <div className="py-20 text-center">
-            <Loader2 className="mx-auto animate-spin text-[var(--brand-primary)]" />
-            <p className="mt-3 text-gray-500">Loading current catalogue…</p>
-          </div>
-        ) : visibleProducts.length ? (
+        {visibleProducts.length || loading ? (
           <ProductGrid>
             {visibleProducts.map((product) => (
               <ProductCard
@@ -202,6 +221,10 @@ export function ProductsErp() {
                 onToggleWishlist={(handle) => wishlistService.toggleWishlist(handle)}
               />
             ))}
+            {loading &&
+              Array.from({ length: visibleProducts.length ? 4 : 8 }, (_, index) => (
+                <ProductCardSkeleton key={`product-skeleton-${index}`} />
+              ))}
           </ProductGrid>
         ) : (
           <div className="rounded-2xl bg-white py-16 text-center text-gray-500">

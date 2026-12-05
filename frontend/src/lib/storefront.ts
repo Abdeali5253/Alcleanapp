@@ -153,7 +153,12 @@ export async function getCollections(): Promise<StoreCollection[]> {
   return data.collections || [];
 }
 
-export async function getAllProducts(limit = 100): Promise<Product[]> {
+export type ProductProgressCallback = (products: Product[]) => void;
+
+export async function getAllProducts(
+  limit = 100,
+  onProgress?: ProductProgressCallback,
+): Promise<Product[]> {
   const perPage = Math.min(100, Math.max(1, limit));
   const result: Product[] = [];
   let page = 1;
@@ -162,6 +167,7 @@ export async function getAllProducts(limit = 100): Promise<Product[]> {
     const data = await request<any>(`/products?page=${page}&per_page=${perPage}`, {}, { cache: true });
     const batch = (data.products || []).map(mapProduct);
     result.push(...batch);
+    onProgress?.(result.slice(0, limit));
     total = Number(data.total ?? result.length);
     if (!batch.length || result.length >= total) break;
     page += 1;
@@ -169,7 +175,11 @@ export async function getAllProducts(limit = 100): Promise<Product[]> {
   return (await canonicalizeProducts(result)).slice(0, limit);
 }
 
-export async function getProductsByCollection(handle: string, limit = 100): Promise<Product[]> {
+export async function getProductsByCollection(
+  handle: string,
+  limit = 100,
+  onProgress?: ProductProgressCallback,
+): Promise<Product[]> {
   const result: Product[] = [];
   const perPage = Math.min(100, Math.max(1, limit));
   let page = 1;
@@ -179,6 +189,7 @@ export async function getProductsByCollection(handle: string, limit = 100): Prom
     const collection = data.collection || data;
     const batch = (collection.items || data.items || []).map(mapProduct);
     result.push(...batch);
+    onProgress?.(result.slice(0, limit));
     total = Number(collection.total ?? data.total ?? result.length);
     if (!batch.length || result.length >= total) break;
     page += 1;
@@ -197,7 +208,11 @@ export async function getProductById(handle: string): Promise<Product | null> {
   }
 }
 
-export async function searchProducts(query: string, limit = 100): Promise<Product[]> {
+export async function searchProducts(
+  query: string,
+  limit = 100,
+  onProgress?: ProductProgressCallback,
+): Promise<Product[]> {
   const result: Product[] = [];
   const perPage = Math.min(100, Math.max(1, limit));
   let page = 1;
@@ -206,6 +221,7 @@ export async function searchProducts(query: string, limit = 100): Promise<Produc
     const data = await request<any>(`/search?q=${encodeURIComponent(query)}&page=${page}&per_page=${perPage}`, {}, { cache: true });
     const batch = (data.products || []).map(mapProduct);
     result.push(...batch);
+    onProgress?.(result.slice(0, limit));
     total = Number(data.total ?? result.length);
     if (!batch.length || result.length >= total) break;
     page += 1;
