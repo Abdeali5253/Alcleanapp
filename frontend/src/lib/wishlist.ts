@@ -3,8 +3,6 @@
  * Manages user's favorite products with localStorage persistence
  */
 
-import { authService } from "./auth";
-import { toast } from "sonner";
 import { brandStorageKey } from "../config/brand";
 
 const WISHLIST_STORAGE_KEY = brandStorageKey("wishlist");
@@ -17,33 +15,14 @@ class WishlistService {
 
   constructor() {
     this.loadWishlist();
-
-    // Listen to auth changes
-    authService.subscribe((user) => {
-      if (!user) {
-        // User logged out, clear wishlist
-        this.wishlist = [];
-        this.saveWishlist();
-      } else {
-        // User logged in, reload wishlist
-        this.loadWishlist();
-      }
-    });
   }
 
   /**
    * Load wishlist from localStorage
    */
   private loadWishlist(): void {
-    const user = authService.getCurrentUser();
-    if (!user) {
-      this.wishlist = [];
-      return;
-    }
-
     try {
-      const key = `${WISHLIST_STORAGE_KEY}_${user.id}`;
-      const stored = localStorage.getItem(key);
+      const stored = localStorage.getItem(WISHLIST_STORAGE_KEY);
       this.wishlist = stored ? JSON.parse(stored) : [];
     } catch (error) {
       console.error("[Wishlist] Failed to load:", error);
@@ -57,12 +36,8 @@ class WishlistService {
    * Save wishlist to localStorage
    */
   private saveWishlist(): void {
-    const user = authService.getCurrentUser();
-    if (!user) return;
-
     try {
-      const key = `${WISHLIST_STORAGE_KEY}_${user.id}`;
-      localStorage.setItem(key, JSON.stringify(this.wishlist));
+      localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(this.wishlist));
     } catch (error) {
       console.error("[Wishlist] Failed to save:", error);
     }
@@ -72,10 +47,6 @@ class WishlistService {
    * Add product to wishlist
    */
   addToWishlist(productId: string): void {
-    if (!authService.isLoggedIn()) {
-      return;
-    }
-
     if (!this.wishlist.includes(productId)) {
       this.wishlist.push(productId);
       this.saveWishlist();
@@ -98,14 +69,7 @@ class WishlistService {
   /**
    * Toggle product in wishlist
    */
-  toggleWishlist(productId: string): boolean | undefined {
-    if (!authService.isLoggedIn()) {
-      toast.error("Please login to manage your wishlist", {
-        duration: 3000,
-      });
-      return undefined;
-    }
-
+  toggleWishlist(productId: string): boolean {
     const isInWishlist = this.isInWishlist(productId);
     if (isInWishlist) {
       this.removeFromWishlist(productId);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Product } from "../types/storefront";
-import { rankProductsByQuery } from "./product-search";
+import { mergeProductSearchResults, rankProductsByQuery } from "./product-search";
 
 const product = (title: string, description = "", sku = ""): Product =>
   ({
@@ -43,5 +43,20 @@ describe("catalogue search ranking", () => {
     expect(rankProductsByQuery(catalogue, "SC-LEMON")[0]?.title).toBe(
       "Surface Cleaner Lemon 1L",
     );
+  });
+
+  it("matches dishwash and dish wash as the same phrase", () => {
+    expect(rankProductsByQuery([product("Dish Wash (DW)")], "dishwash")[0]?.title).toBe(
+      "Dish Wash (DW)",
+    );
+  });
+
+  it("keeps semantic matches returned by the storefront endpoint", () => {
+    const semanticResult = product("Basic Kitchen Care Bundle");
+    expect(
+      mergeProductSearchResults(catalogue, [semanticResult], "Dishwash Liquid", 20).map(
+        (entry) => entry.title,
+      ),
+    ).toContain("Basic Kitchen Care Bundle");
   });
 });

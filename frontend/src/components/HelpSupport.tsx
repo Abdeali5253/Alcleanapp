@@ -58,7 +58,7 @@ const faqs: FAQ[] = [
     category: "Orders",
     question: "How can I track my order?",
     answer:
-      "Once your order is shipped, you'll receive a tracking number via SMS and email. You can track your order in the 'Tracking' section of the app. Simply login to your account and go to the Tracking page to see real-time updates on your order status.",
+      "Once your order is shipped, you'll receive a tracking number via SMS or email. Open the Tracking section and enter your order number and the mobile number used at checkout to see the latest status.",
   },
   {
     category: "Orders",
@@ -87,9 +87,9 @@ const faqs: FAQ[] = [
   },
   {
     category: "Account",
-    question: "Why do I need to create an account?",
+    question: "Is customer login available?",
     answer:
-      "Creating an account allows you to:\n\n Track your orders in real-time\n View order history\n Save delivery addresses\n Receive personalized notifications about offers and discounts\n  Faster checkout process\n  Easy access to customer support\n\nSign in with the 6-digit WhatsApp code sent to your mobile; there is no password to remember.",
+      "Customer login is being prepared for a future update. You do not need an account for this release: you can browse all products, save favorites on this device, place orders and track them using your order number and mobile.",
   },
 ];
 

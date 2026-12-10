@@ -13,7 +13,6 @@ const ProductDetail = lazy(() => import("./components/ProductDetail").then((modu
 const Cart = lazy(() => import("./components/Cart").then((module) => ({ default: module.Cart })));
 const TrackingErp = lazy(() => import("./components/TrackingErp").then((module) => ({ default: module.TrackingErp })));
 const AccountErp = lazy(() => import("./components/AccountErp").then((module) => ({ default: module.AccountErp })));
-const EditProfile = lazy(() => import("./components/EditProfile").then((module) => ({ default: module.EditProfile })));
 const HelpSupport = lazy(() => import("./components/HelpSupport").then((module) => ({ default: module.HelpSupport })));
 const CheckoutErp = lazy(() => import("./components/CheckoutErp").then((module) => ({ default: module.CheckoutErp })));
 const ContactUs = lazy(() => import("./components/ContactUs").then((module) => ({ default: module.ContactUs })));
@@ -29,7 +28,6 @@ const HomeErp = lazy(() => import("./components/HomeErp").then((module) => ({ de
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { App as CapApp } from "@capacitor/app";
 import { toast } from "sonner";
-import { authService } from "./lib/auth";
 import { getAllowedDeepLinkPath } from "./lib/deep-links";
 import { brand, isAlbizco } from "./config/brand";
 const QuotationRequest = lazy(() => import("./components/QuotationRequest").then((module) => ({ default: module.QuotationRequest })));
@@ -283,7 +281,7 @@ function AppContent() {
         <Route path="/wishlist" element={<Wishlist />} />
         <Route path="/account" element={<AccountErp />} />
         <Route path="/accounts" element={<Navigate to="/account" replace />} />
-        <Route path="/edit-profile" element={<EditProfile />} />
+        <Route path="/edit-profile" element={<Navigate to="/account" replace />} />
         <Route path="/help-support" element={<HelpSupport />} />
         <Route path="/checkout" element={<CheckoutErp />} />
         <Route path="/quotation" element={isAlbizco ? <QuotationRequest/> : <Navigate to="/" replace />} />

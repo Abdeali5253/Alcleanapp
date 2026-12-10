@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { Product } from "../types/storefront";
 import { wishlistService } from "../lib/wishlist";
 import { cartService } from "../lib/cart";
-import { authService } from "../lib/auth";
 import { getAllProducts } from "../lib/storefront";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -18,12 +17,6 @@ export function Wishlist() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Check if user is logged in
-    if (!authService.isLoggedIn()) {
-      navigate('/account');
-      return;
-    }
-
     // Subscribe to wishlist changes
     const unsubscribe = wishlistService.subscribe((ids) => {
       setWishlistIds(ids);

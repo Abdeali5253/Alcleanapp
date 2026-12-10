@@ -12,6 +12,20 @@ function normalizedCity(value: string): string {
   return value.trim().toLocaleLowerCase();
 }
 
+export function uniqueDeliveryCities(cities: string[]): string[] {
+  const exactKarachi = cities.find((city) => normalizedCity(city) === "karachi");
+  const seen = new Set<string>();
+  return cities.filter((city) => {
+    const normalized = normalizedCity(city);
+    if (!normalized || seen.has(normalized)) return false;
+    if (exactKarachi && /\bkarachi\b/.test(normalized) && normalized !== "karachi") {
+      return false;
+    }
+    seen.add(normalized);
+    return true;
+  });
+}
+
 export function findExactCity(cities: string[], search: string): string | undefined {
   const wanted = normalizedCity(search);
   return cities.find((city) => normalizedCity(city) === wanted);
@@ -29,14 +43,15 @@ export function SearchableCitySelect({
   const [search, setSearch] = useState(value);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const availableCities = useMemo(() => uniqueDeliveryCities(cities), [cities]);
 
   const matches = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
     const filtered = term
-      ? cities.filter((city) => city.toLocaleLowerCase().includes(term))
-      : cities;
+      ? availableCities.filter((city) => city.toLocaleLowerCase().includes(term))
+      : availableCities;
     return filtered.slice(0, 60);
-  }, [cities, search]);
+  }, [availableCities, search]);
 
   useEffect(() => setSearch(value), [value]);
   useEffect(() => setActiveIndex(0), [search]);
@@ -79,7 +94,7 @@ export function SearchableCitySelect({
         onFocus={() => setOpen(true)}
         onChange={(event) => {
           const nextSearch = event.target.value;
-          const exactCity = findExactCity(cities, nextSearch);
+          const exactCity = findExactCity(availableCities, nextSearch);
           setSearch(nextSearch);
           if (exactCity) onChange(exactCity);
           else if (value) onChange("");

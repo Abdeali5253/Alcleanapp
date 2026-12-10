@@ -1,7 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
-import { authService } from "./lib/auth";
 import { applyBrandToDocument, brand } from "./config/brand";
 
 applyBrandToDocument();
@@ -29,14 +28,6 @@ async function bootstrap(): Promise<void> {
       </div>
     </main>,
   );
-
-  try {
-    await authService.whenReady();
-  } catch (error) {
-    // Authentication hydration fails closed to a logged-out session. The app
-    // must still render so a native plugin/configuration problem is recoverable.
-    console.error("[Bootstrap] Authentication initialization failed:", error);
-  }
 
   root.render(<App />);
 }

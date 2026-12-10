@@ -3,12 +3,20 @@ import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import { Button } from "./ui/button";
 import { useNavigate, Link } from "react-router-dom";
 import { UnifiedHeader } from "./UnifiedHeader";
-import { authService } from "../lib/auth";
 import { toast } from "sonner";
 import { cartService, CartItem } from "../lib/cart";
-import { getAllProducts, getBestSellers } from "../lib/storefront";
+import {
+  getAllProducts,
+  getBestSellers,
+  getProductById,
+  getProductsByCollection,
+} from "../lib/storefront";
 import { Product } from "../types/storefront";
 import { ProductRecommendations } from "./ProductRecommendations";
+import {
+  mergeCartRecommendations,
+  relatedCollectionHandles,
+} from "../lib/cart-recommendations";
 
 export function Cart() {
   const navigate = useNavigate();
@@ -43,57 +51,52 @@ export function Cart() {
 
     const loadBestSellers = async () => {
       setBestSellersLoading(true);
-
-      const excludedIds = new Set(
-        cartItems.map((item) => item.product.handle),
-      );
-      const cartCategories = new Set(
-        cartItems.map((item) => item.product.category).filter(Boolean),
-      );
-      let candidates: Product[] = [];
-
       try {
-        candidates = await getBestSellers(18);
-      } catch (error) {
-        console.error("Failed to fetch best sellers:", error);
-      }
+        const cartProducts = cartItems.map((item) => item.product);
+        const cartSnapshot = cartProducts.slice(0, 4);
+        const generalPromise = getBestSellers(24).catch((error) => {
+          console.error("Failed to fetch best sellers:", error);
+          return [] as Product[];
+        });
 
-      let eligibleProducts = candidates.filter(
-        (product) => product.inStock && !excludedIds.has(product.id),
-      );
+        const detailedCart = await Promise.all(
+          cartSnapshot.map(async (product) =>
+            (await getProductById(product.handle).catch(() => null)) || product,
+          ),
+        );
+        const relatedGroups = await Promise.all(
+          detailedCart.map(async (product) => {
+            const handles = relatedCollectionHandles(product, 2);
+            const groups = await Promise.all(
+              handles.map((handle) =>
+                getProductsByCollection(handle, 12).catch(() => []),
+              ),
+            );
+            return groups.flat();
+          }),
+        );
 
-      if (eligibleProducts.length < 6) {
-        try {
-          const catalog = await getAllProducts(250);
-          const seenIds = new Set([
-            ...excludedIds,
-            ...eligibleProducts.map((product) => product.id),
-          ]);
-          const availableFallbacks = catalog.filter(
-            (product) =>
-              product.inStock &&
-              !seenIds.has(product.id),
-          );
-          const categoryMatches = availableFallbacks.filter((product) =>
-            cartCategories.has(product.category),
-          );
-          const otherProducts = availableFallbacks.filter(
-            (product) => !cartCategories.has(product.category),
-          );
+        const generalProducts = await generalPromise;
+        let recommendations = mergeCartRecommendations(
+          cartProducts,
+          relatedGroups,
+          generalProducts,
+          6,
+        );
 
-          eligibleProducts = [
-            ...eligibleProducts,
-            ...categoryMatches,
-            ...otherProducts,
-          ];
-        } catch (error) {
-          console.error("Failed to load best seller fallbacks:", error);
+        if (recommendations.length < 6) {
+          const catalog = await getAllProducts(250).catch(() => []);
+          recommendations = mergeCartRecommendations(
+            cartProducts,
+            [recommendations],
+            catalog,
+            6,
+          );
         }
-      }
 
-      if (!cancelled) {
-        setBestSellers(eligibleProducts.slice(0, 6));
-        setBestSellersLoading(false);
+        if (!cancelled) setBestSellers(recommendations);
+      } finally {
+        if (!cancelled) setBestSellersLoading(false);
       }
     };
 
@@ -130,10 +133,6 @@ export function Cart() {
   );
 
   const handleCheckout = () => {
-    if (!authService.isLoggedIn()) {
-      toast.info("Guest checkout is available. You can log in later to track orders.");
-    }
-
     navigate("/checkout");
   };
 
@@ -274,7 +273,7 @@ export function Cart() {
         {cartItems.length > 0 && (
           <ProductRecommendations
             title="Best Sellers"
-            subtitle="Popular choices customers are buying now"
+            subtitle="Popular picks related to the items in your cart"
             products={bestSellers}
             loading={bestSellersLoading}
             variant="compact"

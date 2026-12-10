@@ -1,7 +1,7 @@
 import { Capacitor } from "@capacitor/core";
 import { BACKEND_URL } from "./base-url";
 import { brand, brandStorageKey } from "../config/brand";
-import { rankProductsByQuery } from "./product-search";
+import { mergeProductSearchResults } from "./product-search";
 import {
   AccountOrder,
   ApiFailure,
@@ -240,7 +240,7 @@ export async function searchProducts(
 
   const publish = () => {
     onProgress?.(
-      rankProductsByQuery([...catalogue, ...endpointResults], query).slice(0, limit),
+      mergeProductSearchResults(catalogue, endpointResults, query, limit),
     );
   };
 
@@ -274,7 +274,7 @@ export async function searchProducts(
     throw endpointResult.reason;
   }
 
-  return rankProductsByQuery([...catalogue, ...endpointResults], query).slice(0, limit);
+  return mergeProductSearchResults(catalogue, endpointResults, query, limit);
 }
 
 export async function resolveStorePath(path: string): Promise<any> {

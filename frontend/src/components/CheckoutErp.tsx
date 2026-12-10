@@ -9,10 +9,8 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { authService } from "../lib/auth";
 import { cartService, type CartItem } from "../lib/cart";
 import {
-  getCustomer,
   getSite,
   placeOrder,
   quoteDelivery,
@@ -59,10 +57,9 @@ export function CheckoutErp() {
   const [placing, setPlacing] = useState(false);
   const [quoteError, setQuoteError] = useState("");
   const [placedOrder, setPlacedOrder] = useState<any>(null);
-  const user = authService.getUser();
-  const [name, setName] = useState(user?.name || "");
-  const [mobile, setMobile] = useState(user?.mobile || user?.phone || "");
-  const [email, setEmail] = useState(user?.email || "");
+  const [name, setName] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
   const [coupon, setCoupon] = useState("");
@@ -75,18 +72,6 @@ export function CheckoutErp() {
       .then(setSite)
       .catch(() => toast.error("Could not load delivery cities"));
   }, []);
-  useEffect(() => {
-    if (!user?.accessToken) return;
-    getCustomer(user.accessToken)
-      .then((customer) => {
-        const recent = customer.addresses?.[0];
-        if (recent) {
-          setAddress((value) => value || recent.address);
-          setCity((value) => value || recent.city);
-        }
-      })
-      .catch(() => undefined);
-  }, [user?.accessToken]);
 
   const basket = useMemo(
     () =>
@@ -231,7 +216,23 @@ export function CheckoutErp() {
         localStorage.setItem(PENDING_ORDER_KEY, JSON.stringify(orderPayload));
       }
       const response = await placeOrder(orderPayload);
-      setPlacedOrder(response);
+      const purchasedItems = items.map((item) => {
+        const quotedLine = finalQuote.lines.find(
+          (line) => line.code === item.variant.code,
+        );
+        return {
+          code: item.variant.code,
+          title: item.product.title,
+          variant: item.variant.title,
+          quantity: item.quantity,
+          image: item.variant.photo || item.product.image,
+          unitPrice: Number(quotedLine?.price ?? item.variant.price),
+          amount: Number(
+            quotedLine?.amount ?? item.variant.price * item.quantity,
+          ),
+        };
+      });
+      setPlacedOrder({ ...response, purchasedItems });
       cartService.clearCheckout();
       localStorage.removeItem(REF_KEY);
       localStorage.removeItem(PENDING_ORDER_KEY);
@@ -258,7 +259,7 @@ export function CheckoutErp() {
   if (placedOrder)
     return (
       <div className="min-h-screen bg-gray-50 px-4 py-16">
-        <div className="mx-auto max-w-md rounded-3xl bg-white p-8 text-center shadow-sm">
+        <div className="mx-auto max-w-md rounded-3xl bg-white p-6 text-center shadow-sm">
           <CheckCircle
             className="mx-auto mb-4 text-[var(--brand-primary)]"
             size={64}
@@ -272,6 +273,40 @@ export function CheckoutErp() {
             Pay the rider Rs.
             {Number(placedOrder.total || total).toLocaleString()} on delivery.
           </p>
+          <p className="mt-3 text-sm font-medium text-gray-700">
+            Thank you for your order! These are the items you purchased.
+          </p>
+          <section className="mt-5 rounded-2xl border bg-gray-50 p-4 text-left">
+            <h2 className="mb-3 font-bold text-gray-900">Purchased items</h2>
+            <div className="divide-y">
+              {(placedOrder.purchasedItems || []).map((item: any) => (
+                <div key={item.code} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+                  <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-white">
+                    {item.image ? (
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <Package className="m-4 text-gray-300" size={24} />
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-2 text-sm font-semibold text-gray-900">
+                      {item.title}
+                    </p>
+                    <p className="mt-0.5 text-xs text-gray-500">
+                      {item.code} · Qty {item.quantity}
+                    </p>
+                  </div>
+                  <p className="shrink-0 text-sm font-bold text-gray-900">
+                    Rs.{Number(item.amount).toLocaleString()}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
           <Button
             onClick={() => navigate("/tracking")}
             className="mt-6 w-full bg-[var(--brand-primary)]"

@@ -6,6 +6,7 @@ function normalize(value: unknown): string {
     .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\bdish\s*wash(?:er|ing)?\b/g, "dish wash")
     .trim();
 }
 
@@ -87,4 +88,25 @@ export function rankProductsByQuery(products: Product[], query: string): Product
       left.product.title.localeCompare(right.product.title),
     )
     .map((entry) => entry.product);
+}
+
+/**
+ * Keep strong local/fuzzy matches first, then retain the storefront search
+ * endpoint's semantic results in the order supplied by the catalogue API.
+ */
+export function mergeProductSearchResults(
+  catalogue: Product[],
+  endpointResults: Product[],
+  query: string,
+  limit: number,
+): Product[] {
+  const unique = new Map<string, Product>();
+  for (const product of [
+    ...rankProductsByQuery(catalogue, query),
+    ...endpointResults,
+  ]) {
+    const key = (product.handle || product.id).split("?")[0].toLocaleLowerCase();
+    if (!unique.has(key)) unique.set(key, product);
+  }
+  return [...unique.values()].slice(0, limit);
 }

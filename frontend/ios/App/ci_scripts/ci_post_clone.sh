@@ -41,14 +41,14 @@ do
   fi
 done
 
-# Xcode Cloud intentionally disables automatic package resolution. Download
-# and validate exactly the versions committed in Package.resolved; update and
-# commit that file from Xcode whenever the native package graph changes.
+# Xcode Cloud disables package resolution for the archive action. Resolve once
+# here, after Capacitor has generated the complete local package graph. SwiftPM
+# retains compatible committed pins and refreshes the graph hash when a local
+# Capacitor package is added or removed.
 RESOLVED_FILE="$FRONTEND_DIR/ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
 xcodebuild -resolvePackageDependencies \
   -project "$FRONTEND_DIR/ios/App/App.xcodeproj" \
-  -scheme App \
-  -disableAutomaticPackageResolution
+  -scheme App
 
 if [ ! -s "$RESOLVED_FILE" ]; then
   echo "error: committed Swift package lockfile is missing: $RESOLVED_FILE"

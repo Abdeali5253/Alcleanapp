@@ -5,17 +5,14 @@ import {
   ExternalLink,
   Loader2,
   MapPin,
-  Package,
-  RefreshCw,
   Search,
   Truck,
   XCircle,
 } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { authService } from "../lib/auth";
 import { cartService } from "../lib/cart";
-import { findVariants, getAccountOrders, trackOrder } from "../lib/storefront";
+import { findVariants, trackOrder } from "../lib/storefront";
 import type { AccountOrder } from "../types/storefront";
 import { UnifiedHeader } from "./UnifiedHeader";
 import { Button } from "./ui/button";
@@ -33,45 +30,10 @@ function stageIcon(stage?: string) {
 
 export function TrackingErp() {
   const navigate = useNavigate();
-  const [user, setUser] = useState(authService.getUser());
-  const [orders, setOrders] = useState<AccountOrder[]>([]);
-  const [totalOrders, setTotalOrders] = useState(0);
-  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [number, setNumber] = useState("");
-  const [mobile, setMobile] = useState(user?.mobile || "");
+  const [mobile, setMobile] = useState("");
   const [guestOrder, setGuestOrder] = useState<AccountOrder | null>(null);
-
-  const load = async (token?: string, requestedPage = 1) => {
-    const resolved = token || authService.getAccessToken();
-    if (!resolved) return;
-    setLoading(true);
-    try {
-      const result = await getAccountOrders(resolved, requestedPage, 20);
-      const next = result.orders.map(normalizeAccountOrder);
-      setOrders((current) =>
-        requestedPage === 1 ? next : [...current, ...next],
-      );
-      setTotalOrders(result.total);
-      setPage(requestedPage);
-    } catch (error: any) {
-      if (error?.code === "signed_out") await authService.logOut();
-      else toast.error(error?.message || "Could not load your orders");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(
-    () =>
-      authService.subscribe((next) => {
-        setUser(next);
-        setMobile(next?.mobile || "");
-        if (next) void load(next.accessToken);
-        else setOrders([]);
-      }),
-    [],
-  );
 
   const guestTrack = async () => {
     if (!number.trim() || !mobile.trim()) {
@@ -122,7 +84,7 @@ export function TrackingErp() {
     }
   };
 
-  const visibleOrders = guestOrder ? [guestOrder] : orders;
+  const visibleOrders = guestOrder ? [guestOrder] : [];
   return (
     <div className="min-h-screen bg-gray-50 pb-24">
       <UnifiedHeader />
@@ -134,18 +96,8 @@ export function TrackingErp() {
               Current status from {brand.name}
             </p>
           </div>
-          {user && (
-            <button
-              onClick={() => load()}
-              disabled={loading}
-              className="rounded-full border bg-white p-2"
-            >
-              <RefreshCw className={loading ? "animate-spin" : ""} size={19} />
-            </button>
-          )}
         </div>
-        {!user && (
-          <section className="space-y-4 rounded-2xl border bg-white p-5">
+        <section className="space-y-4 rounded-2xl border bg-white p-5">
             <div>
               <Label htmlFor="order-number">Order number</Label>
               <Input
@@ -178,28 +130,13 @@ export function TrackingErp() {
               Track order
             </Button>
             <p className="text-center text-xs text-gray-500">
-              <Link
-                to="/account"
-                className="font-semibold text-[var(--brand-primary-dark)]"
-              >
-                Sign in with your mobile
-              </Link>{" "}
-              to see every past order.
+              Use the order number and mobile shown on your order confirmation.
             </p>
           </section>
-        )}
         {loading && !visibleOrders.length && (
           <div className="py-12 text-center">
             <Loader2 className="mx-auto animate-spin text-[var(--brand-primary)]" />
-            <p className="mt-3 text-sm text-gray-500">Loading orders¦</p>
-          </div>
-        )}
-        {!loading && user && !orders.length && (
-          <div className="rounded-2xl bg-white py-12 text-center">
-            <Package className="mx-auto text-gray-300" size={52} />
-            <p className="mt-3 text-gray-600">
-              No orders found for this mobile number.
-            </p>
+            <p className="mt-3 text-sm text-gray-500">Loading order…</p>
           </div>
         )}
         <div className="space-y-4">
@@ -320,31 +257,18 @@ export function TrackingErp() {
                     </div>
                   </div>
                 )}
-                {user && (
-                  <Button
-                    variant="outline"
-                    onClick={() => reorder(order)}
-                    disabled={loading}
-                    className="w-full"
-                  >
-                    Buy again
-                  </Button>
-                )}
+                <Button
+                  variant="outline"
+                  onClick={() => reorder(order)}
+                  disabled={loading}
+                  className="w-full"
+                >
+                  Buy again
+                </Button>
               </div>
             </article>
           ))}
         </div>
-        {user && orders.length < totalOrders && (
-          <Button
-            variant="outline"
-            disabled={loading}
-            onClick={() => load(undefined, page + 1)}
-            className="w-full"
-          >
-            {loading && <Loader2 className="mr-2 animate-spin" />}Load more
-            orders
-          </Button>
-        )}
       </main>
     </div>
   );
